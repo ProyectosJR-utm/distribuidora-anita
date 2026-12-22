@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Distribuidora Anita</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --morado: #6d28d9;
+        --morado-oscuro: #5b21b6;
+        --morado-suave: #f5f3ff;
+        --morado-borde: #ddd6fe;
+        --fondo: #faf8ff;
+        --superficie: rgba(255, 255, 255, 0.94);
+        --texto: #1e1b4b;
+        --texto-muted: #5b5877;
+        --borde: #e5e1f5;
+        --exito: #15803d;
+        --error: #b91c1c;
+        --radio: 16px;
+
+        --velo-opacidad: 0.84;
+        --fondo-auth: none;
+        --fondo-tienda: none;
+        --fondo-admin: none;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background-color: var(--fondo);
+        color: var(--texto);
+        line-height: 1.5;
+        position: relative;
+      }
+
+      .escenario-fondo {
+        min-height: 100vh;
+        width: 100%;
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        position: relative;
+      }
+
+      .escenario-fondo::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(
+          145deg,
+          rgba(250, 248, 255, var(--velo-opacidad)),
+          rgba(237, 233, 254, calc(var(--velo-opacidad) * 0.96))
+        );
+      }
+
+      .escenario-fondo.modo-auth {
+        background-image: var(--fondo-auth);
+      }
+
+      .escenario-fondo.modo-tienda {
+        background-image: var(--fondo-tienda);
+      }
+
+      .escenario-fondo.modo-admin {
+        background-image: var(--fondo-admin);
+      }
+
+      .contenedor {
+        position: relative;
+        z-index: 1;
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+
+      .tarjeta {
+        background: var(--superficie);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--borde);
+        border-radius: var(--radio);
+        padding: 24px;
+        box-shadow: 0 12px 32px rgba(91, 33, 182, 0.08);
+      }
+
+      .auth-box {
+        max-width: 450px;
+        margin: 40px auto;
+      }
+
+      h1, h2, h3 {
+        margin: 0 0 8px;
+        color: var(--texto);
+        letter-spacing: -0.02em;
+      }
+
+      .subtitulo {
+        margin: 0 0 20px;
+        color: var(--texto-muted);
+        font-size: 0.94rem;
+      }
+
+      .campo {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+
+      label {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--texto);
+      }
+
+      input, select, textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--borde);
+        border-radius: 11px;
+        font-family: inherit;
+        font-size: 0.94rem;
+        color: var(--texto);
+        background: #fff;
+      }
+
+      input:focus, select:focus, textarea:focus {
+        outline: 2px solid var(--morado-borde);
+        border-color: var(--morado);
+      }
+
+      .fila-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 12px;
+      }
+
+      .acciones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      button {
+        border: 1px solid transparent;
+        border-radius: 11px;
+        padding: 10px 15px;
+        font-family: inherit;
+        font-size: 0.91rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.06s ease;
+      }
+
+      button:active {
+        transform: scale(0.99);
+      }
+
+      .btn-primario {
+        background: var(--morado);
+        color: #fff;
+      }
+
+      .btn-primario:hover {
+        background: var(--morado-oscuro);
+      }
+
+      .btn-secundario {
+        background: var(--morado-suave);
+        color: var(--morado-oscuro);
+        border-color: var(--morado-borde);
+      }
+
+      .btn-secundario:hover {
+        background: #ede9fe;
+      }
+
+      .btn-peligro {
+        background: #fef2f2;
+        color: var(--error);
+        border-color: #fecaca;
+      }
+
+      .btn-peligro:hover {
+        background: #fee2e2;
+      }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .banner-preview {
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        border-radius: 12px;
+        background: var(--morado-suave);
+        border: 1px solid var(--morado-borde);
+      }
+
+      .banner-preview.activo {
+        display: flex;
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .tab-btn {
+        background: var(--superficie);
+        color: var(--texto-muted);
+        border: 1px solid var(--borde);
+      }
+
+      .tab-btn.activa {
+        background: var(--morado);
+        color: #fff;
+        border-color: var(--morado);
+      }
+
+      .panel-tab {
+        display: none;
+      }
+
+      .panel-tab.activa {
+        display: block;
+      }
+
+      hr {
+        border: 0;
+        border-top: 1px solid var(--borde);
+        margin: 24px 0;
+      }
+
+      .catalogo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 16px;
+        margin-top: 14px;
+      }
+
+      .card-producto {
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 12px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: transform 0.14s ease, box-shadow 0.14s ease;
+      }
+
+      .card-producto:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(109, 40, 217, 0.08);
+      }
+
+      .card-producto img {
+        width: 100%;
+        height: 165px;
+        object-fit: cover;
+        border-radius: 10px;
+        background: var(--morado-suave);
+        cursor: pointer;
+      }
+
+      .badge-morado {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        background: var(--morado-suave);
+        color: var(--morado-oscuro);
+        border: 1px solid var(--morado-borde);
+      }
+
+      .panel-cliente-box {
+        margin-top: 20px;
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--morado-suave);
+        border: 1px solid var(--morado-borde);
+      }
+
+      .tabla-wrap {
+        overflow-x: auto;
+        margin-top: 12px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      th, td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--borde);
+        text-align: left;
+      }
+
+      th {
+        background: var(--morado-suave);
+        color: var(--morado-oscuro);
+        font-weight: 700;
+      }
+
+      .grupo-marca {
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        background: #fff;
+      }
+
+      .grupo-marca summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: var(--morado-oscuro);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .estado-msg {
+        margin-top: 10px;
+        font-size: 0.9rem;
+        min-height: 20px;
+      }
+
+      .estado-msg.ok { color: var(--exito); }
+      .estado-msg.err { color: var(--error); }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(30, 27, 75, 0.55);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+
+      .modal-backdrop.abierto {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 460px;
+        background: #fff;
+        border-radius: var(--radio);
+        padding: 22px;
+        border: 1px solid var(--morado-borde);
+      }
+
+      .galeria-thumbs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        margin-top: 12px;
+        padding-bottom: 6px;
+      }
+
+      .galeria-thumbs img {
+        width: 68px;
+        height: 68px;
+        object-fit: cover;
+        border-radius: 9px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        scroll-snap-align: start;
+        flex-shrink: 0;
+      }
+
+      .galeria-thumbs img.activa {
+        border-color: var(--morado);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="escenarioFondo" class="escenario-fondo modo-auth">
+      <main class="contenedor">
+        <!-- Barra superior cuando hay vista previa desde Admin -->
+        <div id="bannerPreview" class="banner-preview" role="region" aria-label="Vista previa de administración">
+          <span>
+            <span class="badge-morado">Admin Preview</span>
+            Estás viendo la tienda como cliente.
+          </span>
+          <button id="btnVolverAdmin" type="button" class="btn-primario">
+            Volver al Admin
+          </button>
+        </div>
+
+        <!-- Pantalla de acceso -->
+        <section id="vistaAuth" class="tarjeta auth-box">
+          <h1>Distribuidora Anita</h1>
+          <p class="subtitulo">Acceso clientes y administración</p>
+
+          <form id="formCliente">
+            <div class="campo">
+              <label for="codigoCliente">Código de cliente (opcional)</label>
+              <input id="codigoCliente" type="text" placeholder="ej. DA-1024 o deja vacío para crear" />
+            </div>
+            <div class="campo">
+              <label for="nombreCliente">Nombre *</label>
+              <input id="nombreCliente" type="text" placeholder="Tu nombre completo" required />
+            </div>
+            <div class="campo">
+              <label for="correoCliente">Correo de contacto</label>
+              <input id="correoCliente" type="email" placeholder="cliente@correo.com" />
+            </div>
+            <div class="acciones">
+              <button type="submit" class="btn-primario" style="flex: 1;">Entrar a la tienda</button>
+              <button id="btnAbrirAdmin" type="button" class="btn-secundario">Acceso Dueña (Admin)</button>
+            </div>
+          </form>
+          <div id="authEstado" class="estado-msg"></div>
+        </section>
+
+        <!-- Vista de tienda para clientes -->
+        <section id="vistaTienda" class="tarjeta" style="display: none;">
+          <div class="topbar">
+            <div>
+              <h1 id="tituloTienda">Distribuidora Anita</h1>
+              <p id="avisoTienda" class="subtitulo" style="margin: 0;">Catálogo disponible</p>
+            </div>
+            <div class="acciones">
+              <span id="etiquetaCliente" class="badge-morado">Cliente</span>
+              <button id="btnSalirCliente" type="button" class="btn-secundario">Salir</button>
+            </div>
+          </div>
+
+          <div class="fila-grid">
+            <div class="campo">
+              <label for="filtroMarca">Filtrar por marca</label>
+              <select id="filtroMarca">
+                <option value="">Todas las marcas</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="buscarProducto">Buscar producto</label>
+              <input id="buscarProducto" type="search" placeholder="Ej. Tupper, termo, sartén..." />
+            </div>
+          </div>
+
+          <div id="catalogoGrid" class="catalogo-grid"></div>
+
+          <!-- Pedido rápido por WhatsApp -->
+          <div class="panel-cliente-box">
+            <div class="topbar" style="margin-bottom: 8px;">
+              <div>
+                <h3 style="margin: 0;">Pedido rápido</h3>
+                <p id="resumenCarrito" class="subtitulo" style="margin: 0;">0 artículos · $0.00</p>
+              </div>
+              <div class="acciones">
+                <button id="btnLimpiarCarrito" type="button" class="btn-secundario">Vaciar</button>
+                <button id="btnEnviarWhatsapp" type="button" class="btn-primario">Pedir por WhatsApp</button>
+              </div>
+            </div>
+            <div id="listaCarrito"></div>
+          </div>
+
+          <!-- Consulta de cuenta de abono (solo lectura) -->
+          <div id="boxConsultaCliente" class="panel-cliente-box" style="margin-top: 14px;">
+            <h3 style="margin: 0 0 6px;">Mi cuenta de abono</h3>
+            <p id="resumenCuentaCliente" class="subtitulo" style="margin: 0 0 10px;">
+              Ingresa tu código de cliente al entrar para consultar tu saldo.
+            </p>
+            <div class="tabla-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Monto</th>
+                    <th>Método</th>
+                    <th>Nota</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyHistorialCliente">
+                  <tr><td colspan="5">Sin movimientos para mostrar.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel Dueña (Admin) -->
+        <section id="vistaAdmin" class="tarjeta" style="display: none;">
+          <div class="topbar">
+            <div>
+              <h1>Panel Dueña · Distribuidora Anita</h1>
+              <p class="subtitulo" style="margin: 0;">Cambios validados por Supabase + RPCs</p>
+            </div>
+            <div class="acciones">
+              <button id="btnVerTienda" type="button" class="btn-secundario">Ver tienda</button>
+              <button id="btnCerrarSesionAdmin" type="button" class="btn-secundario">Cerrar sesión</button>
+            </div>
+          </div>
+
+          <nav class="tabs" aria-label="Secciones de administración">
+            <button type="button" class="tab-btn activa" data-tab="tabGanancias">Ganancias por Marca</button>
+            <button type="button" class="tab-btn" data-tab="tabCatalogo">Marcas y Productos</button>
+            <button type="button" class="tab-btn" data-tab="tabAbonos">Abonos</button>
+            <button type="button" class="tab-btn" data-tab="tabTandas">Tandas</button>
+            <button type="button" class="tab-btn" data-tab="tabCms">CMS / Config</button>
+            <button type="button" class="tab-btn" data-tab="tabEstetica">Estética</button>
+          </nav>
+
+          <!-- Tab 1: Ganancias -->
+          <div id="tabGanancias" class="panel-tab activa">
+            <h2>Ganancias por Empresa / Categoría</h2>
+            <div class="tabla-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Marca</th>
+                    <th>Categoría</th>
+                    <th>Pedidos</th>
+                    <th>Ingresos</th>
+                    <th>Costo</th>
+                    <th>Ganancia</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyGanancias"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 2: Marcas y Productos -->
+          <div id="tabCatalogo" class="panel-tab">
+            <h2>Nueva Marca</h2>
+            <form id="formMarca" class="fila-grid">
+              <div class="campo">
+                <label for="marcaNombre">Nombre *</label>
+                <input id="marcaNombre" type="text" placeholder="Ej. Betterware" required />
+              </div>
+              <div class="campo">
+                <label for="marcaCategoria">Categoría</label>
+                <input id="marcaCategoria" type="text" placeholder="Ej. Hogar / Cocina" />
+              </div>
+              <div class="campo">
+                <label for="marcaLogoUrl">URL logo (opcional)</label>
+                <input id="marcaLogoUrl" type="url" placeholder="https://..." />
+              </div>
+              <div class="campo">
+                <label for="marcaLogoArchivo">Archivo logo</label>
+                <input id="marcaLogoArchivo" type="file" accept="image/*" />
+              </div>
+              <div class="campo" style="justify-content: flex-end;">
+                <button type="submit" class="btn-primario">Guardar marca</button>
+              </div>
+            </form>
+
+            <hr />
+
+            <h2>Nuevo Producto</h2>
+            <form id="formProducto" class="fila-grid">
+              <div class="campo">
+                <label for="productoMarca">Marca *</label>
+                <select id="productoMarca" required></select>
+              </div>
+              <div class="campo">
+                <label for="productoNombre">Nombre producto *</label>
+                <input id="productoNombre" type="text" placeholder="Nombre del producto" required />
+              </div>
+              <div class="campo">
+                <label for="productoPrecio">Precio (venta) *</label>
+                <input id="productoPrecio" type="number" step="0.01" min="0" required />
+              </div>
+              <div class="campo">
+                <label for="productoCosto">Costo (compra) *</label>
+                <input id="productoCosto" type="number" step="0.01" min="0" required />
+              </div>
+              <div class="campo">
+                <label for="productoStock">Existencias / Stock *</label>
+                <input id="productoStock" type="number" step="1" min="0" required />
+              </div>
+              <div class="campo">
+                <label for="productoImgUrl">URL imagen principal (opcional)</label>
+                <input id="productoImgUrl" type="url" placeholder="https://..." />
+              </div>
+              <div class="campo">
+                <label for="productoImgArchivo">Foto principal (archivo)</label>
+                <input id="productoImgArchivo" type="file" accept="image/*" />
+              </div>
+              <div class="campo">
+                <label for="productoGaleriaArchivos">Fotos secundarias (múltiples)</label>
+                <input id="productoGaleriaArchivos" type="file" accept="image/*" multiple />
+              </div>
+              <div class="campo">
+                <label for="productoGaleriaUrls">URLs secundarias (coma o |)</label>
+                <input id="productoGaleriaUrls" type="text" placeholder="https://... , https://..." />
+              </div>
+              <div class="campo" style="justify-content: flex-end;">
+                <button type="submit" class="btn-primario">Guardar producto</button>
+              </div>
+            </form>
+
+            <hr />
+
+            <h2>Importar tabla de productos (CSV)</h2>
+            <p class="subtitulo">
+              Columnas esperadas: <code>marca_slug,nombre,categoria,precio,costo,existencias,imagen_url,galeria_urls</code>
+            </p>
+            <div class="acciones">
+              <input id="archivoCsv" type="file" accept=".csv,text/csv" />
+              <button id="btnImportarCsv" type="button" class="btn-secundario">Importar CSV</button>
+            </div>
+            <div id="catalogoEstado" class="estado-msg"></div>
+
+            <hr />
+
+            <div class="topbar" style="margin-bottom: 8px;">
+              <h2 style="margin: 0;">Productos ordenados por marca</h2>
+              <input id="buscarAdminProducto" type="search" placeholder="Filtrar en inventario..." style="max-width: 280px;" />
+            </div>
+            <div id="inventarioPorMarca"></div>
+          </div>
+
+          <!-- Tab 3: Abonos -->
+          <div id="tabAbonos" class="panel-tab">
+            <h2>Cuentas de Abono por Cliente</h2>
+
+            <form id="formCuentaAbono" class="fila-grid">
+              <div class="campo">
+                <label for="abonoCodigo">Código cliente *</label>
+                <input id="abonoCodigo" type="text" placeholder="DA-1024" required />
+              </div>
+              <div class="campo">
+                <label for="abonoClienteNombre">Nombre *</label>
+                <input id="abonoClienteNombre" type="text" placeholder="Nombre del cliente" required />
+              </div>
+              <div class="campo">
+                <label for="abonoTandaSelect">Tanda (opcional)</label>
+                <select id="abonoTandaSelect">
+                  <option value="">Sin tanda</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="abonoTotalCuenta">Cuenta total ($) *</label>
+                <input id="abonoTotalCuenta" type="number" step="0.01" min="0" required />
+              </div>
+              <div class="campo" style="justify-content: flex-end;">
+                <button type="submit" class="btn-primario">Crear cuenta</button>
+              </div>
+            </form>
+
+            <hr />
+
+            <h3>Registrar abono o cargo extra</h3>
+            <form id="formMovimientoAbono" class="fila-grid">
+              <div class="campo">
+                <label for="movCuentaSelect">Cuenta *</label>
+                <select id="movCuentaSelect" required></select>
+              </div>
+              <div class="campo">
+                <label for="movTipo">Tipo</label>
+                <select id="movTipo">
+                  <option value="abono">Abono (reduce resta)</option>
+                  <option value="cargo">Cargo extra (sube total)</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="movMonto">Monto ($) *</label>
+                <input id="movMonto" type="number" step="0.01" min="0.01" required />
+              </div>
+              <div class="campo">
+                <label for="movMetodo">Método</label>
+                <input id="movMetodo" type="text" placeholder="Efectivo / Transferencia" value="Efectivo" />
+              </div>
+              <div class="campo">
+                <label for="movNota">Nota</label>
+                <input id="movNota" type="text" placeholder="Ej. Pago semana 2" />
+              </div>
+              <div class="campo" style="justify-content: flex-end;">
+                <button type="submit" class="btn-primario">Guardar movimiento</button>
+              </div>
+            </form>
+            <div id="abonosEstado" class="estado-msg"></div>
+
+            <div class="tabla-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Código</th>
+                    <th>Total cuenta</th>
+                    <th>Abonado</th>
+                    <th>Resta</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyAbonos"></tbody>
+              </table>
+            </div>
+
+            <hr />
+
+            <h3 id="tituloHistorialAbonos">Historial de movimientos</h3>
+            <div class="tabla-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Monto</th>
+                    <th>Método</th>
+                    <th>Nota</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyHistorialAbonos">
+                  <tr><td colspan="5">Selecciona una cuenta para ver su historial.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 4: Tandas -->
+          <div id="tabTandas" class="panel-tab">
+            <h2>Registrar Tanda</h2>
+            <form id="formTanda" class="fila-grid">
+              <div class="campo">
+                <label for="tandaNombre">Nombre de la tanda *</label>
+                <input id="tandaNombre" type="text" placeholder="Ej. Tanda Diciembre #1" required />
+              </div>
+              <div class="campo">
+                <label for="tandaMonto">Monto por turno ($) *</label>
+                <input id="tandaMonto" type="number" step="0.01" min="0" required />
+              </div>
+              <div class="campo">
+                <label for="tandaFrecuencia">Frecuencia</label>
+                <select id="tandaFrecuencia">
+                  <option value="semanal">Semanal</option>
+                  <option value="quincenal">Quincenal</option>
+                  <option value="mensual">Mensual</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="tandaEstado">Estado</label>
+                <select id="tandaEstado">
+                  <option value="Abierta">Abierta</option>
+                  <option value="En curso">En curso</option>
+                  <option value="Cerrada">Cerrada</option>
+                </select>
+              </div>
+              <div class="campo" style="justify-content: flex-end;">
+                <button type="submit" class="btn-primario">Registrar tanda</button>
+              </div>
+            </form>
+            <div id="tandasEstado" class="estado-msg"></div>
+
+            <div class="tabla-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Monto</th>
+                    <th>Frecuencia</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyTandas"></tbody>
+              </table>
+            </div>
+
+            <hr />
+
+            <div class="topbar" style="margin-bottom: 8px;">
+              <h3 style="margin: 0;">Participantes de la tanda</h3>
+              <span id="resumenParticipantes" class="badge-morado">0 inscritos</span>
+            </div>
+
+            <form id="formParticipanteTanda" class="fila-grid">
+              <div class="campo">
+                <label for="participanteTandaSelect">Tanda *</label>
+                <select id="participanteTandaSelect" required></select>
+              </div>
+              <div class="campo">
+                <label for="participanteCodigo">Código cliente</label>
+                <input id="participanteCodigo" type="text" placeholder="DA-1024" />
+              </div>
+              <div class="campo">
+                <label for="participanteNombre">Nombre completo *</label>
+                <input id="participanteNombre" type="text" placeholder="Ej. María López" required />
+              </div>
+              <div class="campo">
+                <label for="participanteTurno">Turno # *</label>
+                <input id="participanteTurno" type="number" min="1" step="1" value="1" required />
+              </div>
+              <div class="campo">
+                <label for="participanteEstadoTurno">Estado del turno</label>
+                <select id="participanteEstadoTurno">
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="Pagado">Pagado</option>
+                  <option value="Entregado">Entregado</option>
+                </select>
+              </div>
+              <div class="campo" style="justify-content: flex-end;">
+                <button type="submit" class="btn-primario">Agregar participante</button>
+              </div>
+            </form>
+            <div id="participantesEstado" class="estado-msg"></div>
+
+            <div class="tabla-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tanda</th>
+                    <th>Turno</th>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyParticipantesTanda">
+                  <tr><td colspan="6">Selecciona una tanda o agrega participantes.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 5: CMS / Config -->
+          <div id="tabCms" class="panel-tab">
+            <h2>Configuración de la tienda</h2>
+            <form id="formCms" class="fila-grid">
+              <div class="campo">
+                <label for="cmsTitulo">Título de la tienda</label>
+                <input id="cmsTitulo" type="text" placeholder="Distribuidora Anita" />
+              </div>
+              <div class="campo">
+                <label for="cmsAviso">Aviso / anuncio</label>
+                <input id="cmsAviso" type="text" placeholder="Envíos y pedidos por tanda" />
+              </div>
+              <div class="campo">
+                <label for="cmsWhatsapp">WhatsApp de pedidos (con lada)</label>
+                <input id="cmsWhatsapp" type="tel" placeholder="529511234567" />
+              </div>
+              <div class="campo" style="justify-content: flex-end;">
+                <button type="submit" class="btn-primario">Guardar configuración</button>
+              </div>
+            </form>
+            <div id="cmsEstado" class="estado-msg"></div>
+          </div>
+
+          <!-- Tab 6: Estética (Fondos y apariencia) -->
+          <div id="tabEstetica" class="panel-tab">
+            <h2>Estética y fondos por pantalla</h2>
+            <p class="subtitulo">
+              Configura imágenes de fondo para inicio, tienda y panel de dueña. Puedes subir archivos o pegar URLs.
+            </p>
+            <form id="formEstetica" class="fila-grid">
+              <div class="campo">
+                <label for="fondoAuthUrl">Fondo inicio (URL)</label>
+                <input id="fondoAuthUrl" type="url" placeholder="https://..." />
+              </div>
+              <div class="campo">
+                <label for="fondoAuthArchivo">Fondo inicio (archivo)</label>
+                <input id="fondoAuthArchivo" type="file" accept="image/*" />
+              </div>
+              <div class="campo">
+                <label for="fondoTiendaUrl">Fondo tienda (URL)</label>
+                <input id="fondoTiendaUrl" type="url" placeholder="https://..." />
+              </div>
+              <div class="campo">
+                <label for="fondoTiendaArchivo">Fondo tienda (archivo)</label>
+                <input id="fondoTiendaArchivo" type="file" accept="image/*" />
+              </div>
+              <div class="campo">
+                <label for="fondoAdminUrl">Fondo panel dueña (URL)</label>
+                <input id="fondoAdminUrl" type="url" placeholder="https://..." />
+              </div>
+              <div class="campo">
+                <label for="fondoAdminArchivo">Fondo panel dueña (archivo)</label>
+                <input id="fondoAdminArchivo" type="file" accept="image/*" />
+              </div>
+              <div class="campo">
+                <label for="veloOpacidad">Opacidad del velo morado (0.30 a 0.96)</label>
+                <input id="veloOpacidad" type="number" step="0.02" min="0.30" max="0.96" value="0.84" />
+              </div>
+              <div class="campo">
+                <label for="radioTarjetas">Redondeo de tarjetas (px)</label>
+                <input id="radioTarjetas" type="number" step="1" min="6" max="28" value="16" />
+              </div>
+              <div class="campo" style="justify-content: flex-end;">
+                <button type="submit" class="btn-primario">Guardar estética</button>
+              </div>
+            </form>
+            <div id="esteticaEstado" class="estado-msg"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal de login Admin -->
+    <div id="modalAdmin" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAdminTitulo">
+      <div class="modal-card">
+        <h2 id="modalAdminTitulo">Acceso Dueña</h2>
+        <p class="subtitulo">Inicia sesión con tu cuenta registrada en Supabase Auth.</p>
+        <form id="formLoginAdmin">
+          <div class="campo">
+            <label for="adminEmail">Correo</label>
+            <input id="adminEmail" type="email" required />
+          </div>
+          <div class="campo">
+            <label for="adminPassword">Contraseña</label>
+            <input id="adminPassword" type="password" required />
+          </div>
+          <div class="acciones">
+            <button type="submit" class="btn-primario" style="flex: 1;">Entrar</button>
+            <button id="btnCancelarAdmin" type="button" class="btn-secundario">Cancelar</button>
+          </div>
+        </form>
+        <div id="adminLoginEstado" class="estado-msg"></div>
+      </div>
+    </div>
+
+    <!-- Modal editar producto -->
+    <div id="modalEditarProducto" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalEditarTitulo">
+      <div class="modal-card">
+        <h2 id="modalEditarTitulo">Editar producto</h2>
+        <form id="formEditarProducto">
+          <input id="editProductoId" type="hidden" />
+          <div class="campo">
+            <label for="editProductoNombre">Nombre *</label>
+            <input id="editProductoNombre" type="text" required />
+          </div>
+          <div class="fila-grid">
+            <div class="campo">
+              <label for="editProductoPrecio">Precio *</label>
+              <input id="editProductoPrecio" type="number" step="0.01" min="0" required />
+            </div>
+            <div class="campo">
+              <label for="editProductoCosto">Costo *</label>
+              <input id="editProductoCosto" type="number" step="0.01" min="0" required />
+            </div>
+            <div class="campo">
+              <label for="editProductoStock">Stock *</label>
+              <input id="editProductoStock" type="number" step="1" min="0" required />
+            </div>
+          </div>
+          <div class="acciones">
+            <button type="submit" class="btn-primario" style="flex: 1;">Guardar cambios</button>
+            <button id="btnCancelarEditarProducto" type="button" class="btn-secundario">Cancelar</button>
+          </div>
+        </form>
+        <div id="editarProductoEstado" class="estado-msg"></div>
+      </div>
+    </div>
+
+    <!-- Modal visor de galería del producto -->
+    <div id="modalGaleria" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Galería del producto">
+      <div class="modal-card" style="max-width: 660px;">
+        <div class="topbar" style="margin-bottom: 10px;">
+          <h3 id="galeriaTitulo" style="margin: 0;">Producto</h3>
+          <button id="btnCerrarGaleria" type="button" class="btn-secundario">Cerrar</button>
+        </div>
+        <img
+          id="galeriaPrincipal"
+          src=""
+          alt=""
+          style="width:100%; max-height:400px; object-fit:contain; border-radius:12px; background:var(--morado-suave);"
+        />
+        <div class="acciones" style="justify-content: space-between; margin-top: 10px;">
+          <button id="btnFotoAnterior" type="button" class="btn-secundario">← Anterior</button>
+          <span id="galeriaContador" class="badge-morado">1 / 1</span>
+          <button id="btnFotoSiguiente" type="button" class="btn-secundario">Siguiente →</button>
+        </div>
+        <div id="galeriaThumbs" class="galeria-thumbs"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
