@@ -1,1677 +1,606 @@
-
-
-
-
-Raul Aguirre
-
-
-index
-
-Exportar
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Distribuidora Anita — Tienda y Administración</title>
-  <style>
-    :root {
-      --primario: #6d28d9;
-      --primario-hover: #5b21b6;
-      --primario-suave: #ede9fe;
-      --fondo-base: #f5f3ff;
-      --superficie: #ffffff;
-      --texto: #1e1b4b;
-      --texto-muted: #6b7280;
-      --borde: #e5e7eb;
-      --exito: #059669;
-      --alerta: #d97706;
-      --peligro: #dc2626;
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Distribuidora Anita</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --morado: #6d28d9;
+        --morado-oscuro: #5b21b6;
+        --morado-suave: #f5f3ff;
+        --morado-borde: #ddd6fe;
+        --fondo: #faf8ff;
+        --superficie: rgba(255, 255, 255, 0.94);
+        --texto: #1e1b4b;
+        --texto-muted: #5b5877;
+        --borde: #e5e1f5;
+        --exito: #15803d;
+        --error: #b91c1c;
+        --radio: 16px;
 
-      --radio-tarjeta: 14px;
-      --radio-control: 10px;
-      --sombra: 0 8px 24px rgba(30, 27, 75, 0.08);
+        --velo-opacidad: 0.84;
+        --fondo-auth: none;
+        --fondo-tienda: none;
+        --fondo-admin: none;
+      }
 
-      --fondo-auth: none;
-      --fondo-tienda: none;
-      --fondo-admin: none;
-      --velo-opacidad: 0.72;
-    }
+      * { box-sizing: border-box; }
 
-    * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background-color: var(--fondo);
+        color: var(--texto);
+        line-height: 1.5;
+        position: relative;
+      }
 
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--fondo-base);
-      color: var(--texto);
-      min-height: 100vh;
-      line-height: 1.45;
-    }
+      .escenario-fondo {
+        min-height: 100vh;
+        width: 100%;
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        position: relative;
+      }
 
-    .vista {
-      display: none;
-      min-height: 100vh;
-      position: relative;
-      padding: 20px;
-    }
-    .vista.activa { display: block; }
+      .escenario-fondo::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(
+          145deg,
+          rgba(250, 248, 255, var(--velo-opacidad)),
+          rgba(237, 233, 254, calc(var(--velo-opacidad) * 0.96))
+        );
+      }
 
-    .vista::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      transition: background-image 0.35s ease;
-    }
-    .vista::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background: rgba(245, 243, 255, var(--velo-opacidad));
-    }
+      .escenario-fondo.modo-auth { background-image: var(--fondo-auth); }
+      .escenario-fondo.modo-tienda { background-image: var(--fondo-tienda); }
+      .escenario-fondo.modo-admin { background-image: var(--fondo-admin); }
 
-    #vistaAuth::before { background-image: var(--fondo-auth); }
-    #vistaTienda::before { background-image: var(--fondo-tienda); }
-    #vistaAdmin::before { background-image: var(--fondo-admin); }
+      .contenedor {
+        position: relative;
+        z-index: 1;
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
 
-    .contenedor {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
+      .tarjeta {
+        background: var(--superficie);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--borde);
+        border-radius: var(--radio);
+        padding: 24px;
+        box-shadow: 0 12px 32px rgba(91, 33, 182, 0.08);
+      }
 
-    .card {
-      background: var(--superficie);
-      border: 1px solid var(--borde);
-      border-radius: var(--radio-tarjeta);
-      box-shadow: var(--sombra);
-      padding: 20px;
-    }
+      .auth-box { max-width: 460px; margin: 40px auto; }
+      h1, h2, h3 { margin: 0 0 8px; color: var(--texto); letter-spacing: -0.02em; }
+      .subtitulo { margin: 0 0 20px; color: var(--texto-muted); font-size: 0.94rem; }
+      .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+      label { font-size: 0.86rem; font-weight: 700; color: var(--texto); }
 
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      background: var(--superficie);
-      border: 1px solid var(--borde);
-      border-radius: var(--radio-tarjeta);
-      padding: 14px 18px;
-      box-shadow: var(--sombra);
-    }
+      input, select, textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--borde);
+        border-radius: 11px;
+        font-family: inherit;
+        font-size: 0.94rem;
+        color: var(--texto);
+        background: #fff;
+      }
 
-    .marca-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .marca-header img {
-      width: 44px;
-      height: 44px;
-      object-fit: cover;
-      border-radius: var(--radio-control);
-      border: 1px solid var(--borde);
-    }
-    .marca-titulo { margin: 0; font-size: 1.2rem; }
-    .marca-sub { margin: 0; font-size: 0.85rem; color: var(--texto-muted); }
+      input:focus, select:focus, textarea:focus {
+        outline: 2px solid var(--morado-borde);
+        border-color: var(--morado);
+      }
 
-    .acciones-top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+      .fila-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+      .acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
-    button, .btn {
-      appearance: none;
-      border: 1px solid transparent;
-      border-radius: var(--radio-control);
-      padding: 9px 14px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--primario);
-      color: #fff;
-      transition: background 0.15s ease, transform 0.08s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    button:hover, .btn:hover { background: var(--primario-hover); }
-    button:active { transform: scale(0.99); }
-    button.secundario, .btn.secundario {
-      background: var(--primario-suave);
-      color: var(--primario);
-      border-color: #ddd6fe;
-    }
-    button.secundario:hover { background: #ddd6fe; }
-    button.peligro { background: var(--peligro); }
-    button.exito { background: var(--exito); }
-    button.ghost {
-      background: transparent;
-      color: var(--texto);
-      border-color: var(--borde);
-    }
-    button.ghost:hover { background: #f3f4f6; }
+      button, .btn-link {
+        border: 1px solid transparent;
+        border-radius: 11px;
+        padding: 10px 15px;
+        font-family: inherit;
+        font-size: 0.91rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s ease, transform 0.06s ease;
+      }
 
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--borde);
-      border-radius: var(--radio-control);
-      font-size: 0.94rem;
-      font-family: inherit;
-      background: #fff;
-      color: var(--texto);
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid var(--primario-suave);
-      border-color: var(--primario);
-    }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--texto);
-    }
+      button:active { transform: scale(0.99); }
+      .btn-primario { background: var(--morado); color: #fff; }
+      .btn-primario:hover { background: var(--morado-oscuro); }
+      .btn-secundario { background: var(--morado-suave); color: var(--morado-oscuro); border-color: var(--morado-borde); }
+      .btn-secundario:hover { background: #ede9fe; }
+      .btn-peligro { background: #fef2f2; color: var(--error); border-color: #fecaca; }
+      .btn-peligro:hover { background: #fee2e2; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .grid-catalogo {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 16px;
-    }
+      .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+      .banner-preview {
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        border-radius: 12px;
+        background: var(--morado-suave);
+        border: 1px solid var(--morado-borde);
+      }
+      .banner-preview.activo { display: flex; }
 
-    .auth-box {
-      max-width: 440px;
-      margin: 48px auto 18px;
-    }
+      .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+      .tab-btn { background: var(--superficie); color: var(--texto-muted); border: 1px solid var(--borde); }
+      .tab-btn.activa { background: var(--morado); color: #fff; border-color: var(--morado); }
+      .panel-tab { display: none; }
+      .panel-tab.activa { display: block; }
 
-    .producto-card {
-      background: var(--superficie);
-      border: 1px solid var(--borde);
-      border-radius: var(--radio-tarjeta);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--sombra);
-    }
-    .producto-img {
-      width: 100%;
-      height: 185px;
-      object-fit: cover;
-      background: #f3f4f6;
-      cursor: pointer;
-    }
-    .producto-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .producto-precio { font-size: 1.12rem; font-weight: 700; color: var(--primario); }
+      hr { border: 0; border-top: 1px solid var(--borde); margin: 24px 0; }
 
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      background: var(--primario-suave);
-      color: var(--primario);
-    }
-    .badge.ok { background: #d1fae5; color: #065f46; }
-    .badge.warn { background: #fef3c7; color: #92400e; }
-    .badge.danger { background: #fee2e2; color: #991b1b; }
+      .catalogo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 14px; }
+      .card-producto {
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 12px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card-producto img { width: 100%; height: 165px; object-fit: cover; border-radius: 10px; background: var(--morado-suave); cursor: pointer; }
 
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .tab-btn.activa {
-      background: var(--primario);
-      color: #fff;
-      border-color: var(--primario);
-    }
-    .tab-panel { display: none; }
-    .tab-panel.activa { display: block; }
+      .swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .swatch-btn {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border-radius: 999px;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px var(--borde);
+      }
+      .swatch-btn.activa { box-shadow: 0 0 0 2px var(--morado); }
 
-    .tabla-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    th, td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--borde);
-      text-align: left;
-      vertical-align: middle;
-    }
-    th { background: #f9fafb; font-weight: 700; }
-    tr.fila-activa { background: var(--primario-suave); }
+      .badge-morado {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        background: var(--morado-suave);
+        color: var(--morado-oscuro);
+        border: 1px solid var(--morado-borde);
+      }
 
-    .amigas-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .amiga-card {
-      border: 1px solid var(--borde);
-      border-radius: var(--radio-control);
-      padding: 12px;
-      background: #fafafa;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
+      .panel-cliente-box {
+        margin-top: 20px;
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--morado-suave);
+        border: 1px solid var(--morado-borde);
+      }
 
-    .fondo-lista {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .fondo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border: 1px solid var(--borde);
-      border-radius: var(--radio-control);
-      padding: 8px;
-      background: #fafafa;
-    }
-    .fondo-item img {
-      width: 56px;
-      height: 40px;
-      object-fit: cover;
-      border-radius: 6px;
-    }
+      .amigas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+      .amiga-card { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(17, 24, 39, 0.6);
-      padding: 20px;
-      overflow-y: auto;
-    }
-    .modal.abierto { display: flex; align-items: center; justify-content: center; }
-    .modal-box {
-      width: 100%;
-      max-width: 680px;
-      background: var(--superficie);
-      border-radius: var(--radio-tarjeta);
-      padding: 20px;
-      box-shadow: var(--sombra);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .thumbs img {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 2px solid transparent;
-      cursor: pointer;
-    }
-    .thumbs img.activa { border-color: var(--primario); }
+      .tabla-wrap { overflow-x: auto; margin-top: 12px; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+      th, td { padding: 10px 12px; border-bottom: 1px solid var(--borde); text-align: left; }
+      th { background: var(--morado-suave); color: var(--morado-oscuro); font-weight: 700; }
 
-    .toast-wrap {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .toast {
-      background: #111827;
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: var(--radio-control);
-      font-size: 0.9rem;
-      box-shadow: var(--sombra);
-    }
+      .grupo-marca { border: 1px solid var(--borde); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; background: #fff; }
+      .grupo-marca summary { cursor: pointer; font-weight: 700; color: var(--morado-oscuro); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    .muted { color: var(--texto-muted); font-size: 0.88rem; }
-    .mt-1 { margin-top: 8px; }
-    .mt-2 { margin-top: 14px; }
-    .mt-3 { margin-top: 20px; }
-    .fila-flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  </style>
-</head>
-<body>
+      .estado-msg { margin-top: 10px; font-size: 0.9rem; min-height: 20px; }
+      .estado-msg.ok { color: var(--exito); }
+      .estado-msg.err { color: var(--error); }
 
-  <!-- ==================== VISTA AUTH ==================== -->
-  <section id="vistaAuth" class="vista activa">
-    <div class="contenedor">
-      <div class="card auth-box">
-        <div class="marca-header">
-          <img id="authLogo" src="" alt="Logo Distribuidora Anita" style="display:none;" />
-          <div>
-            <h1 class="marca-titulo" id="authNombre">Distribuidora Anita</h1>
-            <p class="marca-sub" id="authSubtitulo">Acceso a tienda, consulta de abonos y panel</p>
-          </div>
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(30, 27, 75, 0.55);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+      .modal-backdrop.abierto { display: flex; }
+      .modal-card { width: 100%; max-width: 480px; background: #fff; border-radius: var(--radio); padding: 22px; border: 1px solid var(--morado-borde); max-height: 92vh; overflow-y: auto; }
+
+      .galeria-thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 6px; }
+      .galeria-thumbs img { width: 68px; height: 68px; object-fit: cover; border-radius: 9px; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; }
+      .galeria-thumbs img.activa { border-color: var(--morado); }
+      .check-fila { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; margin-bottom: 12px; }
+      .check-fila input { width: auto; }
+    </style>
+  </head>
+  <body>
+    <div id="escenarioFondo" class="escenario-fondo modo-auth">
+      <main class="contenedor">
+        <div id="bannerPreview" class="banner-preview" role="region" aria-label="Vista previa de administración">
+          <span>
+            <span class="badge-morado">Admin Preview</span>
+            Estás viendo la tienda como cliente.
+          </span>
+          <button id="btnVolverAdmin" type="button" class="btn-primario">Volver al Admin</button>
         </div>
 
-        <form id="formLogin" class="mt-3">
-          <div class="mt-2">
-            <label for="loginEmail">Correo electrónico</label>
-            <input id="loginEmail" type="email" required placeholder="correo@ejemplo.com" />
-          </div>
-          <div class="mt-2">
-            <label for="loginPass">Contraseña</label>
-            <input id="loginPass" type="password" required placeholder="••••••••" />
-          </div>
-          <div class="fila-flex mt-3">
-            <button type="submit" style="flex:1;">Iniciar sesión</button>
-            <button type="button" id="btnEntrarDemo" class="secundario">Modo catálogo</button>
-          </div>
-        </form>
+        <section id="vistaAuth" class="tarjeta auth-box">
+          <h1>Distribuidora Anita</h1>
+          <p class="subtitulo">Acceso clientes y administración</p>
 
-        <div class="mt-3" style="border-top:1px solid var(--borde); padding-top:12px;">
-          <p class="muted" style="margin:0 0 8px;">Páginas amigas</p>
-          <div id="authAmigasLinks" class="fila-flex"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== VISTA TIENDA ==================== -->
-  <section id="vistaTienda" class="vista">
-    <div class="contenedor">
-      <header class="topbar">
-        <div class="marca-header">
-          <img id="tiendaLogo" src="" alt="Logo" style="display:none;" />
-          <div>
-            <h2 class="marca-titulo" id="tiendaNombre">Distribuidora Anita</h2>
-            <p class="marca-sub" id="tiendaMensaje">Catálogo y pedidos</p>
-          </div>
-        </div>
-        <div class="acciones-top">
-          <button type="button" class="secundario" id="btnVerCarrito">Carrito (<span id="carritoCount">0</span>)</button>
-          <button type="button" class="ghost" id="btnIrAdmin" style="display:none;">Panel Admin</button>
-          <button type="button" class="ghost" id="btnSalirTienda">Salir</button>
-        </div>
-      </header>
-
-      <div class="card">
-        <div class="grid-3">
-          <div>
-            <label for="filtroBuscar">Buscar producto</label>
-            <input id="filtroBuscar" type="search" placeholder="Nombre, clave o descripción..." />
-          </div>
-          <div>
-            <label for="filtroMarca">Marca</label>
-            <select id="filtroMarca">
-              <option value="">Todas las marcas</option>
-            </select>
-          </div>
-          <div>
-            <label for="filtroStock">Disponibilidad</label>
-            <select id="filtroStock">
-              <option value="">Todos</option>
-              <option value="disponible">Con stock</option>
-              <option value="bajo">Stock bajo (≤ 3)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div id="gridCatalogo" class="grid-catalogo mt-3"></div>
-
-      <!-- Consulta rápida de abonos para clientes -->
-      <div id="boxConsultaCliente" class="card mt-3">
-        <h3 style="margin:0 0 6px;">Consulta de abonos y tandas</h3>
-        <p class="muted" style="margin:0 0 12px;">Ingresa tu código de cuenta para ver saldo pendiente y pagos registrados.</p>
-        <div class="fila-flex">
-          <input id="inputCodigoAbono" type="text" placeholder="Ej. ANITA-104" style="max-width:260px;" />
-          <button type="button" id="btnConsultarAbono">Consultar</button>
-        </div>
-        <div id="resultadoAbonoCliente" class="mt-2"></div>
-      </div>
-
-      <!-- Sección Páginas Amigas -->
-      <div class="card mt-3">
-        <h3 style="margin:0 0 4px;">Visita nuestras otras páginas amigas</h3>
-        <p class="muted" style="margin:0;">Proyectos y tiendas recomendadas de la comunidad.</p>
-        <div id="tiendaAmigasGrid" class="amigas-grid"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== VISTA ADMIN ==================== -->
-  <section id="vistaAdmin" class="vista">
-    <div class="contenedor">
-      <header class="topbar">
-        <div class="marca-header">
-          <img id="adminLogo" src="" alt="Logo" style="display:none;" />
-          <div>
-            <h2 class="marca-titulo">Panel Administrativo — Distribuidora Anita</h2>
-            <p class="marca-sub" id="adminUsuarioInfo">Sesión activa</p>
-          </div>
-        </div>
-        <div class="acciones-top">
-          <button type="button" class="secundario" id="btnVistaPreviaCliente">Vista previa cliente</button>
-          <button type="button" class="ghost" id="btnSalirAdmin">Cerrar sesión</button>
-        </div>
-      </header>
-
-      <nav class="tabs" role="tablist">
-        <button type="button" class="tab-btn ghost activa" data-tab="tabCatalogo">Catálogo y Marcas</button>
-        <button type="button" class="tab-btn ghost" data-tab="tabAbonos">Abonos y Tandas</button>
-        <button type="button" class="tab-btn ghost" data-tab="tabCms">CMS y Páginas Amigas</button>
-        <button type="button" class="tab-btn ghost" data-tab="tabEstetica">Estética</button>
-      </nav>
-
-      <!-- TAB 1: CATÁLOGO Y MARCAS -->
-      <div id="tabCatalogo" class="tab-panel activa">
-        <div class="grid-2">
-          <div class="card">
-            <h3 style="margin-top:0;">Nueva marca</h3>
-            <form id="formMarca" class="fila-flex">
-              <input id="nombreMarca" type="text" required placeholder="Nombre de marca" style="flex:1;" />
-              <button type="submit">Agregar marca</button>
-            </form>
-            <div id="listaMarcasAdmin" class="mt-2 fila-flex"></div>
-          </div>
-
-          <div class="card">
-            <h3 style="margin-top:0;">Importar productos por CSV</h3>
-            <p class="muted" style="margin:0 0 8px;">Columnas: <code>nombre,marca,precio,stock,descripcion,imagen</code></p>
-            <input id="inputCsvProductos" type="file" accept=".csv,text/csv" />
-            <div id="previewCsvInfo" class="muted mt-1">Sin archivo seleccionado.</div>
-            <button type="button" id="btnImportarCsv" class="secundario mt-2" disabled>Importar CSV</button>
-          </div>
-        </div>
-
-        <div class="card mt-3">
-          <h3 style="margin-top:0;">Agregar producto</h3>
-          <form id="formProducto" class="grid-3">
-            <div>
-              <label for="prodNombre">Nombre</label>
-              <input id="prodNombre" type="text" required />
+          <form id="formCliente">
+            <div class="campo">
+              <label for="codigoCliente">Código de cliente (opcional)</label>
+              <input id="codigoCliente" type="text" placeholder="ej. DA-1024 o deja vacío para crear" />
             </div>
-            <div>
-              <label for="prodMarca">Marca</label>
-              <select id="prodMarca"></select>
+            <div class="campo">
+              <label for="nombreCliente">Nombre *</label>
+              <input id="nombreCliente" type="text" placeholder="Tu nombre completo" required />
             </div>
-            <div>
-              <label for="prodPrecio">Precio</label>
-              <input id="prodPrecio" type="number" step="0.01" min="0" required />
+            <div class="campo">
+              <label for="correoCliente">Correo de contacto</label>
+              <input id="correoCliente" type="email" placeholder="cliente@correo.com" />
             </div>
-            <div>
-              <label for="prodStock">Stock</label>
-              <input id="prodStock" type="number" min="0" value="1" required />
-            </div>
-            <div>
-              <label for="prodImagen">URL imagen principal</label>
-              <input id="prodImagen" type="url" placeholder="https://..." />
-            </div>
-            <div>
-              <label for="prodDescripcion">Descripción</label>
-              <input id="prodDescripcion" type="text" placeholder="Detalles, talla, tono..." />
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <button type="submit">Guardar producto</button>
+            <div class="acciones">
+              <button type="submit" class="btn-primario" style="flex: 1;">Entrar a la tienda</button>
+              <button id="btnAbrirAdmin" type="button" class="btn-secundario">Acceso Dueña (Admin)</button>
             </div>
           </form>
-        </div>
+          <div id="authEstado" class="estado-msg"></div>
 
-        <div class="card mt-3">
-          <h3 style="margin-top:0;">Inventario actual</h3>
-          <div class="tabla-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Producto</th>
-                  <th>Marca</th>
-                  <th>Precio</th>
-                  <th>Stock</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyProductosAdmin"></tbody>
-            </table>
+          <hr />
+          <div>
+            <p class="subtitulo" style="margin: 0 0 8px;">Páginas amigas</p>
+            <div class="acciones">
+              <a class="btn-link btn-secundario" href="https://abarrotes-don-silverio.vercel.app/" target="_blank" rel="noopener noreferrer">
+                Abarrotes Don Silverio
+              </a>
+              <a class="btn-link btn-secundario" href="https://molly-cat-studio.vercel.app/" target="_blank" rel="noopener noreferrer">
+                Molly Cat Studio
+              </a>
+            </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <!-- TAB 2: ABONOS Y TANDAS -->
-      <div id="tabAbonos" class="tab-panel">
-        <div class="grid-3">
-          <div class="card">
-            <div class="muted">Cuentas activas</div>
-            <div id="kpiCuentasTotal" style="font-size:1.5rem; font-weight:700;">0</div>
-          </div>
-          <div class="card">
-            <div class="muted">Con saldo pendiente</div>
-            <div id="kpiCuentasPendientes" style="font-size:1.5rem; font-weight:700; color:var(--alerta);">0</div>
-          </div>
-          <div class="card">
-            <div class="muted">Saldo por cobrar</div>
-            <div id="kpiSaldoTotal" style="font-size:1.5rem; font-weight:700; color:var(--primario);">$0.00</div>
-          </div>
-        </div>
-
-        <div class="card mt-3">
-          <h3 style="margin-top:0;">Nueva cuenta / tanda</h3>
-          <form id="formCuentaAbono" class="grid-3">
+        <section id="vistaTienda" class="tarjeta" style="display: none;">
+          <div class="topbar">
             <div>
-              <label for="abonoCodigo">Código</label>
-              <input id="abonoCodigo" type="text" required placeholder="ANITA-105" />
+              <h1 id="tituloTienda">Distribuidora Anita</h1>
+              <p id="avisoTienda" class="subtitulo" style="margin: 0;">Catálogo disponible</p>
             </div>
-            <div>
-              <label for="abonoCliente">Cliente</label>
-              <input id="abonoCliente" type="text" required placeholder="Nombre completo" />
+            <div class="acciones">
+              <span id="etiquetaCliente" class="badge-morado">Cliente</span>
+              <button id="btnSalirCliente" type="button" class="btn-secundario">Salir</button>
             </div>
-            <div>
-              <label for="abonoTotal">Monto total</label>
-              <input id="abonoTotal" type="number" step="0.01" min="0" required />
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <button type="submit">Crear cuenta</button>
-            </div>
-          </form>
-        </div>
+          </div>
 
-        <div class="grid-2 mt-3">
-          <div class="card">
-            <h3 style="margin-top:0;">Cuentas registradas</h3>
+          <div class="fila-grid">
+            <div class="campo">
+              <label for="filtroMarca">Filtrar por marca</label>
+              <select id="filtroMarca"><option value="">Todas las marcas</option></select>
+            </div>
+            <div class="campo">
+              <label for="buscarProducto">Buscar producto</label>
+              <input id="buscarProducto" type="search" placeholder="Ej. Tupper, termo, blusa..." />
+            </div>
+          </div>
+
+          <div id="catalogoGrid" class="catalogo-grid"></div>
+
+          <div class="panel-cliente-box">
+            <div class="topbar" style="margin-bottom: 8px;">
+              <div>
+                <h3 style="margin: 0;">Pedido rápido</h3>
+                <p id="resumenCarrito" class="subtitulo" style="margin: 0;">0 artículos · $0.00</p>
+              </div>
+              <div class="acciones">
+                <button id="btnLimpiarCarrito" type="button" class="btn-secundario">Vaciar</button>
+                <button id="btnEnviarWhatsapp" type="button" class="btn-primario">Pedir por WhatsApp</button>
+              </div>
+            </div>
+            <div id="listaCarrito"></div>
+          </div>
+
+          <div id="boxConsultaCliente" class="panel-cliente-box" style="margin-top: 14px;">
+            <h3 style="margin: 0 0 6px;">Mi cuenta de abono</h3>
+            <p id="resumenCuentaCliente" class="subtitulo" style="margin: 0 0 10px;">
+              Ingresa tu código de cliente al entrar para consultar tu saldo.
+            </p>
             <div class="tabla-wrap">
               <table>
-                <thead>
-                  <tr>
-                    <th>Código</th>
-                    <th>Cliente</th>
-                    <th>Restante</th>
-                    <th>Estado</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyCuentasAbono"></tbody>
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Monto</th><th>Método</th><th>Nota</th></tr></thead>
+                <tbody id="tbodyHistorialCliente"><tr><td colspan="5">Sin movimientos para mostrar.</td></tr></tbody>
               </table>
             </div>
           </div>
 
-          <div class="card">
-            <h3 style="margin-top:0;">Historial de abonos</h3>
-            <div id="detalleCuentaSeleccionada" class="muted">Selecciona una cuenta para ver o registrar pagos.</div>
-            <form id="formRegistrarPago" class="fila-flex mt-2" style="display:none;">
-              <input id="montoPago" type="number" step="0.01" min="0.01" placeholder="Monto del abono" required style="flex:1;" />
-              <button type="submit" class="exito">Registrar pago</button>
+          <div class="panel-cliente-box" style="margin-top: 14px;">
+            <h3 style="margin: 0 0 4px;">Visita nuestras otras páginas amigas</h3>
+            <div class="amigas-grid">
+              <div class="amiga-card">
+                <strong>Abarrotes Don Silverio</strong>
+                <span class="subtitulo" style="margin: 0;">Abarrotes y surtido en línea.</span>
+                <a class="btn-link btn-secundario" href="https://abarrotes-don-silverio.vercel.app/" target="_blank" rel="noopener noreferrer">Visitar</a>
+              </div>
+              <div class="amiga-card">
+                <strong>Molly Cat Studio</strong>
+                <span class="subtitulo" style="margin: 0;">Catálogo y estética rotativa.</span>
+                <a class="btn-link btn-secundario" href="https://molly-cat-studio.vercel.app/" target="_blank" rel="noopener noreferrer">Visitar</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="vistaAdmin" class="tarjeta" style="display: none;">
+          <div class="topbar">
+            <div>
+              <h1>Panel Dueña · Distribuidora Anita</h1>
+              <p class="subtitulo" style="margin: 0;">Cambios validados por Supabase + RPCs</p>
+            </div>
+            <div class="acciones">
+              <button id="btnVerTienda" type="button" class="btn-secundario">Ver tienda</button>
+              <button id="btnCerrarSesionAdmin" type="button" class="btn-secundario">Cerrar sesión</button>
+            </div>
+          </div>
+
+          <nav class="tabs" aria-label="Secciones de administración">
+            <button type="button" class="tab-btn activa" data-tab="tabGanancias">Ganancias por Marca</button>
+            <button type="button" class="tab-btn" data-tab="tabCatalogo">Marcas y Productos</button>
+            <button type="button" class="tab-btn" data-tab="tabAbonos">Abonos</button>
+            <button type="button" class="tab-btn" data-tab="tabTandas">Tandas</button>
+            <button type="button" class="tab-btn" data-tab="tabCms">CMS / Config</button>
+            <button type="button" class="tab-btn" data-tab="tabEstetica">Estética</button>
+          </nav>
+
+          <div id="tabGanancias" class="panel-tab activa">
+            <h2>Ganancias por Empresa / Categoría</h2>
+            <div class="tabla-wrap">
+              <table>
+                <thead><tr><th>Marca</th><th>Categoría</th><th>Pedidos</th><th>Ingresos</th><th>Costo</th><th>Ganancia</th></tr></thead>
+                <tbody id="tbodyGanancias"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="tabCatalogo" class="panel-tab">
+            <h2>Nueva Marca</h2>
+            <form id="formMarca" class="fila-grid">
+              <div class="campo"><label for="marcaNombre">Nombre *</label><input id="marcaNombre" type="text" required /></div>
+              <div class="campo"><label for="marcaCategoria">Categoría</label><input id="marcaCategoria" type="text" /></div>
+              <div class="campo"><label for="marcaLogoUrl">URL logo (opcional)</label><input id="marcaLogoUrl" type="url" /></div>
+              <div class="campo"><label for="marcaLogoArchivo">Archivo logo</label><input id="marcaLogoArchivo" type="file" accept="image/*" /></div>
+              <div class="campo" style="justify-content: flex-end;"><button type="submit" class="btn-primario">Guardar marca</button></div>
             </form>
-            <ul id="listaPagosCuenta" class="mt-2" style="padding-left:18px;"></ul>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: CMS Y PÁGINAS AMIGAS -->
-      <div id="tabCms" class="tab-panel">
-        <div class="card">
-          <h3 style="margin-top:0;">Identidad y contacto</h3>
-          <form id="formCms" class="grid-2">
-            <div>
-              <label for="cmsNombre">Nombre de tienda</label>
-              <input id="cmsNombre" type="text" value="Distribuidora Anita" />
-            </div>
-            <div>
-              <label for="cmsWhatsapp">WhatsApp (con lada, solo dígitos)</label>
-              <input id="cmsWhatsapp" type="text" placeholder="529511234567" />
-            </div>
-            <div>
-              <label for="cmsLogoUrl">URL de logotipo</label>
-              <input id="cmsLogoUrl" type="url" placeholder="https://..." />
-            </div>
-            <div>
-              <label for="cmsMensaje">Mensaje de encabezado</label>
-              <input id="cmsMensaje" type="text" placeholder="Catálogo y apartados por tanda" />
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <label for="cmsAmigasJson">Páginas amigas (JSON: [{ "nombre": "", "url": "", "descripcion": "", "activa": true }])</label>
-              <textarea id="cmsAmigasJson" rows="5"></textarea>
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <button type="submit">Guardar configuración CMS</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- TAB 4: ESTÉTICA -->
-      <div id="tabEstetica" class="tab-panel">
-        <div class="card">
-          <h3 style="margin-top:0;">Colores, bordes y velo</h3>
-          <div class="grid-3">
-            <div>
-              <label for="estColorPrimario">Color primario</label>
-              <input id="estColorPrimario" type="color" value="#6d28d9" />
-            </div>
-            <div>
-              <label for="estRadioTarjeta">Redondeo tarjetas (px)</label>
-              <input id="estRadioTarjeta" type="number" min="0" max="32" value="14" />
-            </div>
-            <div>
-              <label for="estVelo">Opacidad del velo (0.1 - 0.95)</label>
-              <input id="estVelo" type="number" step="0.05" min="0.1" max="0.95" value="0.72" />
-            </div>
-          </div>
-          <button type="button" id="btnGuardarEsteticaBase" class="mt-2">Aplicar colores y bordes</button>
-        </div>
-
-        <div class="card mt-3">
-          <h3 style="margin-top:0;">Rotación de fondos por vista</h3>
-          <div class="grid-3">
-            <div>
-              <label for="estVistaFondo">Vista</label>
-              <select id="estVistaFondo">
-                <option value="auth">Acceso (Auth)</option>
-                <option value="tienda">Tienda</option>
-                <option value="admin">Administración</option>
-              </select>
-            </div>
-            <div>
-              <label for="estFondoUrl">URL de fondo</label>
-              <input id="estFondoUrl" type="url" placeholder="https://..." />
-            </div>
-            <div style="display:flex; align-items:flex-end;">
-              <button type="button" id="btnAgregarFondo" style="width:100%;">Agregar fondo</button>
-            </div>
-          </div>
-          <div id="listaFondosVista" class="fondo-lista"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== MODAL GALERÍA PRODUCTO ==================== -->
-  <div id="modalProducto" class="modal" aria-hidden="true">
-    <div class="modal-box">
-      <div class="fila-flex" style="justify-content:space-between;">
-        <h3 id="modalProdTitulo" style="margin:0;">Producto</h3>
-        <button type="button" class="ghost" id="btnCerrarModalProd">Cerrar</button>
-      </div>
-      <img id="modalProdImg" src="" alt="" style="width:100%; max-height:340px; object-fit:cover; border-radius:var(--radio-control); margin-top:12px;" />
-      <div class="fila-flex mt-2">
-        <button type="button" class="secundario" id="btnImgPrev">Anterior</button>
-        <button type="button" class="secundario" id="btnImgNext">Siguiente</button>
-      </div>
-      <div id="modalProdThumbs" class="thumbs"></div>
-      <p id="modalProdDesc" class="mt-2"></p>
-      <div class="fila-flex mt-2" style="justify-content:space-between;">
-        <strong id="modalProdPrecio" class="producto-precio"></strong>
-        <button type="button" id="btnAgregarDesdeModal">Agregar al carrito</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL EDITAR PRODUCTO ==================== -->
-  <div id="modalEditarProducto" class="modal" aria-hidden="true">
-    <div class="modal-box">
-      <div class="fila-flex" style="justify-content:space-between;">
-        <h3 style="margin:0;">Editar producto</h3>
-        <button type="button" class="ghost" id="btnCerrarModalEdit">Cerrar</button>
-      </div>
-      <form id="formEditarProducto" class="grid-2 mt-2">
-        <input id="editProdId" type="hidden" />
-        <div>
-          <label for="editProdNombre">Nombre</label>
-          <input id="editProdNombre" type="text" required />
-        </div>
-        <div>
-          <label for="editProdMarca">Marca</label>
-          <select id="editProdMarca"></select>
-        </div>
-        <div>
-          <label for="editProdPrecio">Precio</label>
-          <input id="editProdPrecio" type="number" step="0.01" min="0" required />
-        </div>
-        <div>
-          <label for="editProdStock">Stock</label>
-          <input id="editProdStock" type="number" min="0" required />
-        </div>
-        <div style="grid-column:1/-1;">
-          <label for="editProdImagen">Imagen principal (URL)</label>
-          <input id="editProdImagen" type="url" />
-        </div>
-        <div style="grid-column:1/-1;">
-          <label for="editProdGaleria">Galería extra (URLs separadas por coma)</label>
-          <input id="editProdGaleria" type="text" />
-        </div>
-        <div style="grid-column:1/-1;">
-          <label for="editProdDesc">Descripción</label>
-          <textarea id="editProdDesc" rows="2"></textarea>
-        </div>
-        <div style="grid-column:1/-1;">
-          <button type="submit">Guardar cambios</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL CARRITO ==================== -->
-  <div id="modalCarrito" class="modal" aria-hidden="true">
-    <div class="modal-box">
-      <div class="fila-flex" style="justify-content:space-between;">
-        <h3 style="margin:0;">Tu carrito</h3>
-        <button type="button" class="ghost" id="btnCerrarModalCarrito">Cerrar</button>
-      </div>
-      <div id="listaCarrito" class="mt-2"></div>
-      <div class="fila-flex mt-3" style="justify-content:space-between;">
-        <strong>Total: <span id="carritoTotal">$0.00</span></strong>
-        <div class="fila-flex">
-          <button type="button" class="ghost" id="btnVaciarCarrito">Vaciar</button>
-          <button type="button" class="exito" id="btnEnviarWhatsapp">Pedir por WhatsApp</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="toastWrap" class="toast-wrap"></div>
-
-  <script>
-    (function () {
-      const STORAGE_KEY = "anita_store_state_v1";
-      const CACHE_ESTETICA_KEY = "anita_estetica_cache_v1";
-
-      const defaultState = {
-        sesion: { activa: false, rol: "invitado", email: "" },
-        cms: {
-          nombre: "Distribuidora Anita",
-          mensaje: "Catálogo y apartados por tanda",
-          whatsapp: "",
-          logoUrl: "",
-          amigas: [
-            {
-              nombre: "Molly Cat Studio",
-              url: "https://example.com",
-              descripcion: "Tienda y catálogo con estética rotativa.",
-              activa: true
-            }
-          ]
-        },
-        estetica: {
-          colorPrimario: "#6d28d9",
-          radioTarjeta: 14,
-          velo: 0.72,
-          fondos: {
-            auth: [],
-            tienda: [],
-            admin: []
-          },
-          indiceRotacion: { auth: 0, tienda: 0, admin: 0 }
-        },
-        marcas: ["General", "Avon", "Jafra", "Fuller"],
-        productos: [
-          {
-            id: "p-1",
-            nombre: "Set Cuidado Facial",
-            marca: "Avon",
-            precio: 349,
-            stock: 6,
-            descripcion: "Rutina de limpieza e hidratación diaria.",
-            imagen: "",
-            galeria: []
-          }
-        ],
-        carrito: [],
-        cuentasAbono: [
-          {
-            codigo: "ANITA-104",
-            cliente: "María López",
-            total: 1200,
-            pagos: [{ fecha: "2026-12-01", monto: 400 }]
-          }
-        ]
-      };
-
-      function esUrlSegura(url) {
-        if (!url || typeof url !== "string") return false;
-        const limpia = url.trim();
-        try {
-          const parsed = new URL(limpia, window.location.origin);
-          return parsed.protocol === "https:" || parsed.protocol === "http:";
-        } catch {
-          return false;
-        }
-      }
-
-      function formatoMoneda(valor) {
-        return new Intl.NumberFormat("es-MX", {
-          style: "currency",
-          currency: "MXN"
-        }).format(Number(valor) || 0);
-      }
-
-      function toast(msg) {
-        const wrap = document.getElementById("toastWrap");
-        const el = document.createElement("div");
-        el.className = "toast";
-        el.textContent = msg;
-        wrap.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
-      }
-
-      function cargarEstado() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(defaultState);
-          const parsed = JSON.parse(raw);
-          return {
-            ...structuredClone(defaultState),
-            ...parsed,
-            cms: { ...defaultState.cms, ...(parsed.cms || {}) },
-            estetica: {
-              ...defaultState.estetica,
-              ...(parsed.estetica || {}),
-              fondos: {
-                ...defaultState.estetica.fondos,
-                ...((parsed.estetica && parsed.estetica.fondos) || {})
-              },
-              indiceRotacion: {
-                ...defaultState.estetica.indiceRotacion,
-                ...((parsed.estetica && parsed.estetica.indiceRotacion) || {})
-              }
-            }
-          };
-        } catch {
-          return structuredClone(defaultState);
-        }
-      }
-
-      let state = cargarEstado();
-      let cuentaSeleccionadaCodigo = state.cuentasAbono[0]?.codigo || null;
-      let csvPendiente = [];
-      let modalProdActual = null;
-      let modalImgIdx = 0;
-
-      function guardarEstado() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          localStorage.setItem(CACHE_ESTETICA_KEY, JSON.stringify(state.estetica));
-        } catch (e) {
-          console.warn("No se pudo guardar en localStorage:", e);
-        }
-      }
-
-      function aplicarEstetica() {
-        let est = state.estetica;
-        try {
-          const cached = localStorage.getItem(CACHE_ESTETICA_KEY);
-          if (!est.fondos.tienda.length && cached) {
-            est = { ...est, ...JSON.parse(cached) };
-          }
-        } catch {}
-
-        const root = document.documentElement;
-        root.style.setProperty("--primario", est.colorPrimario || "#6d28d9");
-        root.style.setProperty("--radio-tarjeta", `${Number(est.radioTarjeta) || 14}px`);
-        root.style.setProperty("--velo-opacidad", String(est.velo ?? 0.72));
-
-        ["auth", "tienda", "admin"].forEach((vista) => {
-          const lista = (est.fondos[vista] || []).filter(esUrlSegura);
-          if (lista.length) {
-            const idx = (est.indiceRotacion[vista] || 0) % lista.length;
-            const url = lista[idx];
-            const img = new Image();
-            img.src = url;
-            root.style.setProperty(`--fondo-${vista}`, `url("${url}")`);
-          } else {
-            root.style.setProperty(`--fondo-${vista}`, "none");
-          }
-        });
-      }
-
-      function rotarFondoVista(vista) {
-        const lista = (state.estetica.fondos[vista] || []).filter(esUrlSegura);
-        if (lista.length > 1) {
-          state.estetica.indiceRotacion[vista] =
-            ((state.estetica.indiceRotacion[vista] || 0) + 1) % lista.length;
-          guardarEstado();
-          aplicarEstetica();
-        }
-      }
-
-      function mostrarVista(idVista) {
-        document.querySelectorAll(".vista").forEach((v) => v.classList.remove("activa"));
-        const target = document.getElementById(idVista);
-        if (target) target.classList.add("activa");
-
-        if (idVista === "vistaAuth") rotarFondoVista("auth");
-        if (idVista === "vistaTienda") rotarFondoVista("tienda");
-        if (idVista === "vistaAdmin") rotarFondoVista("admin");
-      }
-
-      function renderCms() {
-        const { nombre, mensaje, logoUrl, amigas } = state.cms;
-        document.title = `${nombre} — Tienda y Administración`;
-        ["authNombre", "tiendaNombre"].forEach((id) => {
-          document.getElementById(id).textContent = nombre;
-        });
-        document.getElementById("authSubtitulo").textContent = mensaje;
-        document.getElementById("tiendaMensaje").textContent = mensaje;
-
-        ["authLogo", "tiendaLogo", "adminLogo"].forEach((id) => {
-          const img = document.getElementById(id);
-          if (esUrlSegura(logoUrl)) {
-            img.src = logoUrl;
-            img.style.display = "block";
-          } else {
-            img.style.display = "none";
-          }
-        });
-
-        const activas = (amigas || []).filter((a) => a && a.activa !== false && esUrlSegura(a.url));
-        const authLinks = document.getElementById("authAmigasLinks");
-        authLinks.innerHTML = "";
-        const tiendaGrid = document.getElementById("tiendaAmigasGrid");
-        tiendaGrid.innerHTML = "";
-
-        if (!activas.length) {
-          tiendaGrid.innerHTML = '<p class="muted">Sin páginas amigas configuradas.</p>';
-        }
-
-        activas.forEach((a) => {
-          const link = document.createElement("a");
-          link.className = "btn ghost";
-          link.href = a.url;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = a.nombre;
-          authLinks.appendChild(link);
-
-          const card = document.createElement("div");
-          card.className = "amiga-card";
-          card.innerHTML = `
-            <div>
-              <strong>${a.nombre}</strong>
-              <p class="muted" style="margin:4px 0 0;">${a.descripcion || ""}</p>
-            </div>
-            <a class="btn secundario" href="${a.url}" target="_blank" rel="noopener noreferrer">Visitar</a>
-          `;
-          tiendaGrid.appendChild(card);
-        });
-
-        document.getElementById("cmsNombre").value = nombre;
-        document.getElementById("cmsWhatsapp").value = state.cms.whatsapp || "";
-        document.getElementById("cmsLogoUrl").value = logoUrl || "";
-        document.getElementById("cmsMensaje").value = mensaje || "";
-        document.getElementById("cmsAmigasJson").value = JSON.stringify(amigas || [], null, 2);
-      }
-
-      function renderSelectsMarca() {
-        const selects = [
-          document.getElementById("filtroMarca"),
-          document.getElementById("prodMarca"),
-          document.getElementById("editProdMarca")
-        ];
-        selects.forEach((sel, idx) => {
-          const prev = sel.value;
-          sel.innerHTML = idx === 0 ? '<option value="">Todas las marcas</option>' : "";
-          state.marcas.forEach((m) => {
-            const opt = document.createElement("option");
-            opt.value = m;
-            opt.textContent = m;
-            sel.appendChild(opt);
-          });
-          if (state.marcas.includes(prev)) sel.value = prev;
-        });
-
-        const listaMarcas = document.getElementById("listaMarcasAdmin");
-        listaMarcas.innerHTML = "";
-        state.marcas.forEach((m) => {
-          const span = document.createElement("span");
-          span.className = "badge";
-          span.textContent = m;
-          listaMarcas.appendChild(span);
-        });
-      }
-
-      function renderCatalogo() {
-        const q = document.getElementById("filtroBuscar").value.trim().toLowerCase();
-        const marca = document.getElementById("filtroMarca").value;
-        const stockFiltro = document.getElementById("filtroStock").value;
-
-        const filtrados = state.productos.filter((p) => {
-          if (marca && p.marca !== marca) return false;
-          if (stockFiltro === "disponible" && p.stock <= 0) return false;
-          if (stockFiltro === "bajo" && !(p.stock > 0 && p.stock <= 3)) return false;
-          if (q) {
-            const texto = `${p.nombre} ${p.marca} ${p.descripcion || ""}`.toLowerCase();
-            if (!texto.includes(q)) return false;
-          }
-          return true;
-        });
-
-        const grid = document.getElementById("gridCatalogo");
-        grid.innerHTML = "";
-
-        if (!filtrados.length) {
-          grid.innerHTML = '<div class="card"><p class="muted" style="margin:0;">No hay productos que coincidan.</p></div>';
-          return;
-        }
-
-        filtrados.forEach((p) => {
-          const card = document.createElement("article");
-          card.className = "producto-card";
-          const imgSrc = esUrlSegura(p.imagen) ? p.imagen : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='100%25' height='100%25' fill='%23ede9fe'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%236d28d9' font-family='sans-serif' font-size='18'%3ESin imagen%3C/text%3E%3C/svg%3E";
-          const stockBadge =
-            p.stock <= 0
-              ? '<span class="badge danger">Agotado</span>'
-              : p.stock <= 3
-              ? `<span class="badge warn">Quedan ${p.stock}</span>`
-              : `<span class="badge ok">Stock: ${p.stock}</span>`;
-
-          card.innerHTML = `
-            <img class="producto-img" src="${imgSrc}" alt="${p.nombre}" />
-            <div class="producto-body">
-              <div class="fila-flex" style="justify-content:space-between;">
-                <span class="badge">${p.marca}</span>
-                ${stockBadge}
+            <hr />
+            <h2>Nuevo Producto</h2>
+            <form id="formProducto" class="fila-grid">
+              <div class="campo"><label for="productoMarca">Marca *</label><select id="productoMarca" required></select></div>
+              <div class="campo"><label for="productoNombre">Nombre producto *</label><input id="productoNombre" type="text" required /></div>
+              <div class="campo"><label for="productoPrecio">Precio (venta) *</label><input id="productoPrecio" type="number" step="0.01" min="0" required /></div>
+              <div class="campo"><label for="productoCosto">Costo (compra) *</label><input id="productoCosto" type="number" step="0.01" min="0" required /></div>
+              <div class="campo"><label for="productoStock">Existencias / Stock *</label><input id="productoStock" type="number" step="1" min="0" required /></div>
+              <div class="campo"><label for="productoImgUrl">URL imagen principal</label><input id="productoImgUrl" type="url" /></div>
+              <div class="campo"><label for="productoImgArchivo">Foto principal</label><input id="productoImgArchivo" type="file" accept="image/*" /></div>
+              <div class="campo"><label for="productoGaleriaArchivos">Fotos secundarias</label><input id="productoGaleriaArchivos" type="file" accept="image/*" multiple /></div>
+              <div class="campo"><label for="productoGaleriaUrls">URLs secundarias</label><input id="productoGaleriaUrls" type="text" /></div>
+              <div class="campo" style="grid-column: 1 / -1;">
+                <label for="productoColoresJson">Variantes de color (JSON opcional)</label>
+                <textarea id="productoColoresJson" rows="2" placeholder='[{"nombre":"Lila","hex":"#8b5cf6","imagen":"https://...","galeria":["https://..."]}]'></textarea>
               </div>
-              <strong>${p.nombre}</strong>
-              <p class="muted" style="margin:0; flex:1;">${p.descripcion || ""}</p>
-              <div class="producto-precio">${formatoMoneda(p.precio)}</div>
-              <div class="fila-flex">
-                <button type="button" class="btn-agregar" ${p.stock <= 0 ? "disabled" : ""} style="flex:1;">Agregar</button>
-                <button type="button" class="secundario btn-galeria">Ver</button>
-              </div>
+              <div class="campo" style="justify-content: flex-end;"><button type="submit" class="btn-primario">Guardar producto</button></div>
+            </form>
+            <hr />
+            <h2>Importar tabla de productos (CSV)</h2>
+            <div class="acciones">
+              <input id="archivoCsv" type="file" accept=".csv,text/csv" />
+              <button id="btnImportarCsv" type="button" class="btn-secundario">Importar CSV</button>
             </div>
-          `;
-
-          card.querySelector(".producto-img").addEventListener("click", () => abrirModalGaleria(p));
-          card.querySelector(".btn-galeria").addEventListener("click", () => abrirModalGaleria(p));
-          card.querySelector(".btn-agregar").addEventListener("click", () => agregarAlCarrito(p.id));
-          grid.appendChild(card);
-        });
-      }
-
-      function renderAdminProductos() {
-        const tbody = document.getElementById("tbodyProductosAdmin");
-        tbody.innerHTML = "";
-        state.productos.forEach((p) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><strong>${p.nombre}</strong></td>
-            <td>${p.marca}</td>
-            <td>${formatoMoneda(p.precio)}</td>
-            <td>${p.stock}</td>
-            <td class="fila-flex">
-              <button type="button" class="secundario btn-edit">Editar</button>
-              <button type="button" class="peligro btn-del">Eliminar</button>
-            </td>
-          `;
-          tr.querySelector(".btn-edit").addEventListener("click", () => abrirModalEditarProducto(p));
-          tr.querySelector(".btn-del").addEventListener("click", () => {
-            state.productos = state.productos.filter((item) => item.id !== p.id);
-            guardarEstado();
-            renderCatalogo();
-            renderAdminProductos();
-            toast("Producto eliminado");
-          });
-          tbody.appendChild(tr);
-        });
-      }
-
-      function calcularRestante(cuenta) {
-        const abonado = (cuenta.pagos || []).reduce((acc, pago) => acc + (Number(pago.monto) || 0), 0);
-        return Math.max(0, (Number(cuenta.total) || 0) - abonado);
-      }
-
-      function renderAbonosAdmin() {
-        const totalCuentas = state.cuentasAbono.length;
-        let pendientes = 0;
-        let saldoTotal = 0;
-
-        const tbody = document.getElementById("tbodyCuentasAbono");
-        tbody.innerHTML = "";
-
-        state.cuentasAbono.forEach((c) => {
-          const rest = calcularRestante(c);
-          if (rest > 0) pendientes++;
-          saldoTotal += rest;
-
-          const tr = document.createElement("tr");
-          if (c.codigo === cuentaSeleccionadaCodigo) tr.classList.add("fila-activa");
-          tr.innerHTML = `
-            <td><strong>${c.codigo}</strong></td>
-            <td>${c.cliente}</td>
-            <td>${formatoMoneda(rest)}</td>
-            <td>${rest <= 0 ? '<span class="badge ok">Liquidada</span>' : '<span class="badge warn">Pendiente</span>'}</td>
-          `;
-          tr.style.cursor = "pointer";
-          tr.addEventListener("click", () => {
-            cuentaSeleccionadaCodigo = c.codigo;
-            renderAbonosAdmin();
-          });
-          tbody.appendChild(tr);
-        });
-
-        document.getElementById("kpiCuentasTotal").textContent = String(totalCuentas);
-        document.getElementById("kpiCuentasPendientes").textContent = String(pendientes);
-        document.getElementById("kpiSaldoTotal").textContent = formatoMoneda(saldoTotal);
-
-        const seleccionada = state.cuentasAbono.find((c) => c.codigo === cuentaSeleccionadaCodigo);
-        const det = document.getElementById("detalleCuentaSeleccionada");
-        const formPago = document.getElementById("formRegistrarPago");
-        const ulPagos = document.getElementById("listaPagosCuenta");
-        ulPagos.innerHTML = "";
-
-        if (!seleccionada) {
-          det.textContent = "Selecciona una cuenta para ver o registrar pagos.";
-          formPago.style.display = "none";
-          return;
-        }
-
-        const rest = calcularRestante(seleccionada);
-        det.innerHTML = `<strong>${seleccionada.cliente}</strong> (${seleccionada.codigo}) — Total: ${formatoMoneda(seleccionada.total)} · Restante: <strong>${formatoMoneda(rest)}</strong>`;
-        formPago.style.display = "flex";
-
-        (seleccionada.pagos || []).forEach((p) => {
-          const li = document.createElement("li");
-          li.textContent = `${p.fecha}: ${formatoMoneda(p.monto)}`;
-          ulPagos.appendChild(li);
-        });
-      }
-
-      function renderFondosAdmin() {
-        const vista = document.getElementById("estVistaFondo").value;
-        const wrap = document.getElementById("listaFondosVista");
-        wrap.innerHTML = "";
-        const lista = state.estetica.fondos[vista] || [];
-
-        if (!lista.length) {
-          wrap.innerHTML = '<p class="muted">Sin fondos configurados para esta vista.</p>';
-          return;
-        }
-
-        lista.forEach((url, idx) => {
-          const item = document.createElement("div");
-          item.className = "fondo-item";
-          const activa = (state.estetica.indiceRotacion[vista] || 0) % lista.length === idx;
-          item.innerHTML = `
-            <div class="fila-flex">
-              <img src="${url}" alt="Fondo" />
-              <span class="muted" style="word-break:break-all;">${url}</span>
-              ${activa ? '<span class="badge ok">Actual</span>' : ""}
+            <div id="catalogoEstado" class="estado-msg"></div>
+            <hr />
+            <div class="topbar" style="margin-bottom: 8px;">
+              <h2 style="margin: 0;">Productos ordenados por marca</h2>
+              <input id="buscarAdminProducto" type="search" placeholder="Filtrar en inventario..." style="max-width: 280px;" />
             </div>
-            <div class="fila-flex">
-              <button type="button" class="secundario btn-prioridad">Primero</button>
-              <button type="button" class="peligro btn-quitar">Quitar</button>
-            </div>
-          `;
-          item.querySelector(".btn-prioridad").addEventListener("click", () => {
-            state.estetica.indiceRotacion[vista] = idx;
-            guardarEstado();
-            aplicarEstetica();
-            renderFondosAdmin();
-          });
-          item.querySelector(".btn-quitar").addEventListener("click", () => {
-            state.estetica.fondos[vista].splice(idx, 1);
-            state.estetica.indiceRotacion[vista] = 0;
-            guardarEstado();
-            aplicarEstetica();
-            renderFondosAdmin();
-          });
-          wrap.appendChild(item);
-        });
-      }
-
-      function renderCarritoBadge() {
-        const count = state.carrito.reduce((acc, item) => acc + item.cantidad, 0);
-        document.getElementById("carritoCount").textContent = String(count);
-      }
-
-      function agregarAlCarrito(prodId) {
-        const prod = state.productos.find((p) => p.id === prodId);
-        if (!prod || prod.stock <= 0) return;
-
-        const existente = state.carrito.find((i) => i.id === prodId);
-        const actualQty = existente ? existente.cantidad : 0;
-        if (actualQty + 1 > prod.stock) {
-          toast("No hay más stock disponible");
-          return;
-        }
-        if (existente) existente.cantidad++;
-        else state.carrito.push({ id: prod.id, cantidad: 1 });
-
-        guardarEstado();
-        renderCarritoBadge();
-        toast(`Agregado: ${prod.nombre}`);
-      }
-
-      function abrirModalGaleria(prod) {
-        modalProdActual = prod;
-        modalImgIdx = 0;
-        const imgs = [prod.imagen, ...(prod.galeria || [])].filter(esUrlSegura);
-        document.getElementById("modalProdTitulo").textContent = prod.nombre;
-        document.getElementById("modalProdDesc").textContent = prod.descripcion || "";
-        document.getElementById("modalProdPrecio").textContent = formatoMoneda(prod.precio);
-
-        const renderImg = () => {
-          const src = imgs[modalImgIdx] || "";
-          document.getElementById("modalProdImg").src = src;
-          const thumbs = document.getElementById("modalProdThumbs");
-          thumbs.innerHTML = "";
-          imgs.forEach((u, i) => {
-            const t = document.createElement("img");
-            t.src = u;
-            if (i === modalImgIdx) t.classList.add("activa");
-            t.addEventListener("click", () => {
-              modalImgIdx = i;
-              renderImg();
-            });
-            thumbs.appendChild(t);
-          });
-        };
-        renderImg();
-
-        document.getElementById("btnImgPrev").onclick = () => {
-          if (!imgs.length) return;
-          modalImgIdx = (modalImgIdx - 1 + imgs.length) % imgs.length;
-          renderImg();
-        };
-        document.getElementById("btnImgNext").onclick = () => {
-          if (!imgs.length) return;
-          modalImgIdx = (modalImgIdx + 1) % imgs.length;
-          renderImg();
-        };
-        document.getElementById("btnAgregarDesdeModal").onclick = () => agregarAlCarrito(prod.id);
-        document.getElementById("modalProducto").classList.add("abierto");
-      }
-
-      function abrirModalEditarProducto(prod) {
-        renderSelectsMarca();
-        document.getElementById("editProdId").value = prod.id;
-        document.getElementById("editProdNombre").value = prod.nombre;
-        document.getElementById("editProdMarca").value = prod.marca;
-        document.getElementById("editProdPrecio").value = prod.precio;
-        document.getElementById("editProdStock").value = prod.stock;
-        document.getElementById("editProdImagen").value = prod.imagen || "";
-        document.getElementById("editProdGaleria").value = (prod.galeria || []).join(", ");
-        document.getElementById("editProdDesc").value = prod.descripcion || "";
-        document.getElementById("modalEditarProducto").classList.add("abierto");
-      }
-
-      function abrirModalCarrito() {
-        const wrap = document.getElementById("listaCarrito");
-        wrap.innerHTML = "";
-        let total = 0;
-
-        if (!state.carrito.length) {
-          wrap.innerHTML = '<p class="muted">Tu carrito está vacío.</p>';
-        } else {
-          state.carrito.forEach((item) => {
-            const prod = state.productos.find((p) => p.id === item.id);
-            if (!prod) return;
-            const sub = prod.precio * item.cantidad;
-            total += sub;
-            const row = document.createElement("div");
-            row.className = "fondo-item";
-            row.innerHTML = `
-              <div>
-                <strong>${prod.nombre}</strong>
-                <div class="muted">${item.cantidad} × ${formatoMoneda(prod.precio)}</div>
-              </div>
-              <strong>${formatoMoneda(sub)}</strong>
-            `;
-            wrap.appendChild(row);
-          });
-        }
-        document.getElementById("carritoTotal").textContent = formatoMoneda(total);
-        document.getElementById("modalCarrito").classList.add("abierto");
-      }
-
-      // Eventos Auth y Navegación
-      document.getElementById("formLogin").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-        const esAdmin = email.includes("admin") || email.includes("anita");
-        state.sesion = { activa: true, rol: esAdmin ? "admin" : "cliente", email };
-        guardarEstado();
-
-        document.getElementById("btnIrAdmin").style.display = esAdmin ? "inline-flex" : "none";
-        document.getElementById("adminUsuarioInfo").textContent = `Sesión: ${email}`;
-
-        if (esAdmin) {
-          renderAdminProductos();
-          renderAbonosAdmin();
-          renderFondosAdmin();
-          mostrarVista("vistaAdmin");
-        } else {
-          mostrarVista("vistaTienda");
-        }
-        toast("Sesión iniciada");
-      });
-
-      document.getElementById("btnEntrarDemo").addEventListener("click", () => {
-        state.sesion = { activa: true, rol: "invitado", email: "" };
-        document.getElementById("btnIrAdmin").style.display = "none";
-        mostrarVista("vistaTienda");
-      });
-
-      document.getElementById("btnIrAdmin").addEventListener("click", () => {
-        renderAdminProductos();
-        renderAbonosAdmin();
-        renderFondosAdmin();
-        mostrarVista("vistaAdmin");
-      });
-      document.getElementById("btnVistaPreviaCliente").addEventListener("click", () => {
-        document.getElementById("btnIrAdmin").style.display = "inline-flex";
-        mostrarVista("vistaTienda");
-      });
-      document.getElementById("btnSalirTienda").addEventListener("click", () => mostrarVista("vistaAuth"));
-      document.getElementById("btnSalirAdmin").addEventListener("click", () => {
-        state.sesion = { activa: false, rol: "invitado", email: "" };
-        guardarEstado();
-        mostrarVista("vistaAuth");
-      });
-
-      // Tabs Admin
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("activa"));
-          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("activa"));
-          btn.classList.add("activa");
-          document.getElementById(btn.dataset.tab).classList.add("activa");
-        });
-      });
-
-      // Filtros tienda
-      ["filtroBuscar", "filtroMarca", "filtroStock"].forEach((id) => {
-        document.getElementById(id).addEventListener("input", renderCatalogo);
-        document.getElementById(id).addEventListener("change", renderCatalogo);
-      });
-
-      // Consulta abonos cliente
-      document.getElementById("btnConsultarAbono").addEventListener("click", () => {
-        const codigo = document.getElementById("inputCodigoAbono").value.trim().toUpperCase();
-        const out = document.getElementById("resultadoAbonoCliente");
-        const cuenta = state.cuentasAbono.find((c) => c.codigo.toUpperCase() === codigo);
-        if (!cuenta) {
-          out.innerHTML = '<span class="badge danger">No se encontró la cuenta.</span>';
-          return;
-        }
-        const rest = calcularRestante(cuenta);
-        out.innerHTML = `
-          <div class="fondo-item">
-            <div>
-              <strong>${cuenta.cliente}</strong> (${cuenta.codigo})<br/>
-              <span class="muted">Total: ${formatoMoneda(cuenta.total)} · Pagos: ${(cuenta.pagos || []).length}</span>
-            </div>
-            <strong>Restante: ${formatoMoneda(rest)}</strong>
+            <div id="inventarioPorMarca"></div>
           </div>
-        `;
-      });
 
-      // Marcas y productos
-      document.getElementById("formMarca").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nombre = document.getElementById("nombreMarca").value.trim();
-        if (!nombre) return;
-        if (!state.marcas.includes(nombre)) state.marcas.push(nombre);
-        document.getElementById("nombreMarca").value = "";
-        guardarEstado();
-        renderSelectsMarca();
-        toast("Marca agregada");
-      });
+          <div id="tabAbonos" class="panel-tab">
+            <h2>Cuentas de Abono por Cliente</h2>
+            <form id="formCuentaAbono" class="fila-grid">
+              <div class="campo"><label for="abonoCodigo">Código cliente *</label><input id="abonoCodigo" type="text" required /></div>
+              <div class="campo"><label for="abonoClienteNombre">Nombre *</label><input id="abonoClienteNombre" type="text" required /></div>
+              <div class="campo"><label for="abonoTandaSelect">Tanda (opcional)</label><select id="abonoTandaSelect"><option value="">Sin tanda</option></select></div>
+              <div class="campo"><label for="abonoTotalCuenta">Cuenta total ($) *</label><input id="abonoTotalCuenta" type="number" step="0.01" min="0" required /></div>
+              <div class="campo" style="justify-content: flex-end;"><button type="submit" class="btn-primario">Crear cuenta</button></div>
+            </form>
+            <hr />
+            <h3>Registrar abono o cargo extra</h3>
+            <form id="formMovimientoAbono" class="fila-grid">
+              <div class="campo"><label for="movCuentaSelect">Cuenta *</label><select id="movCuentaSelect" required></select></div>
+              <div class="campo"><label for="movTipo">Tipo</label><select id="movTipo"><option value="abono">Abono (reduce resta)</option><option value="cargo">Cargo extra (sube total)</option></select></div>
+              <div class="campo"><label for="movMonto">Monto ($) *</label><input id="movMonto" type="number" step="0.01" min="0.01" required /></div>
+              <div class="campo"><label for="movMetodo">Método</label><input id="movMetodo" type="text" value="Efectivo" /></div>
+              <div class="campo"><label for="movNota">Nota</label><input id="movNota" type="text" /></div>
+              <div class="campo" style="justify-content: flex-end;"><button type="submit" class="btn-primario">Guardar movimiento</button></div>
+            </form>
+            <div id="abonosEstado" class="estado-msg"></div>
+            <div class="tabla-wrap">
+              <table>
+                <thead><tr><th>Cliente</th><th>Código</th><th>Total cuenta</th><th>Abonado</th><th>Resta</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="tbodyAbonos"></tbody>
+              </table>
+            </div>
+            <hr />
+            <h3 id="tituloHistorialAbonos">Historial de movimientos</h3>
+            <div class="tabla-wrap">
+              <table>
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Monto</th><th>Método</th><th>Nota</th></tr></thead>
+                <tbody id="tbodyHistorialAbonos"><tr><td colspan="5">Selecciona una cuenta para ver su historial.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
 
-      document.getElementById("formProducto").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const imgUrl = document.getElementById("prodImagen").value.trim();
-        const nuevo = {
-          id: `p-${Date.now()}`,
-          nombre: document.getElementById("prodNombre").value.trim(),
-          marca: document.getElementById("prodMarca").value || "General",
-          precio: Number(document.getElementById("prodPrecio").value) || 0,
-          stock: Number(document.getElementById("prodStock").value) || 0,
-          imagen: esUrlSegura(imgUrl) ? imgUrl : "",
-          galeria: [],
-          descripcion: document.getElementById("prodDescripcion").value.trim()
-        };
-        state.productos.unshift(nuevo);
-        e.target.reset();
-        guardarEstado();
-        renderCatalogo();
-        renderAdminProductos();
-        toast("Producto guardado");
-      });
+          <div id="tabTandas" class="panel-tab">
+            <h2>Registrar Tanda</h2>
+            <form id="formTanda" class="fila-grid">
+              <div class="campo"><label for="tandaNombre">Nombre *</label><input id="tandaNombre" type="text" required /></div>
+              <div class="campo"><label for="tandaMonto">Monto por turno ($) *</label><input id="tandaMonto" type="number" step="0.01" min="0" required /></div>
+              <div class="campo"><label for="tandaFrecuencia">Frecuencia</label><select id="tandaFrecuencia"><option value="semanal">Semanal</option><option value="quincenal">Quincenal</option><option value="mensual">Mensual</option></select></div>
+              <div class="campo"><label for="tandaEstado">Estado</label><select id="tandaEstado"><option value="Abierta">Abierta</option><option value="En curso">En curso</option><option value="Cerrada">Cerrada</option></select></div>
+              <div class="campo" style="justify-content: flex-end;"><button type="submit" class="btn-primario">Registrar tanda</button></div>
+            </form>
+            <div id="tandasEstado" class="estado-msg"></div>
+            <div class="tabla-wrap">
+              <table><thead><tr><th>Nombre</th><th>Monto</th><th>Frecuencia</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="tbodyTandas"></tbody></table>
+            </div>
+            <hr />
+            <div class="topbar" style="margin-bottom: 8px;"><h3 style="margin: 0;">Participantes de la tanda</h3><span id="resumenParticipantes" class="badge-morado">0 inscritos</span></div>
+            <form id="formParticipanteTanda" class="fila-grid">
+              <div class="campo"><label for="participanteTandaSelect">Tanda *</label><select id="participanteTandaSelect" required></select></div>
+              <div class="campo"><label for="participanteCodigo">Código cliente</label><input id="participanteCodigo" type="text" /></div>
+              <div class="campo"><label for="participanteNombre">Nombre completo *</label><input id="participanteNombre" type="text" required /></div>
+              <div class="campo"><label for="participanteTurno">Turno # *</label><input id="participanteTurno" type="number" min="1" value="1" required /></div>
+              <div class="campo"><label for="participanteEstadoTurno">Estado</label><select id="participanteEstadoTurno"><option value="Pendiente">Pendiente</option><option value="Pagado">Pagado</option><option value="Entregado">Entregado</option></select></div>
+              <div class="campo" style="justify-content: flex-end;"><button type="submit" class="btn-primario">Agregar participante</button></div>
+            </form>
+            <div id="participantesEstado" class="estado-msg"></div>
+            <div class="tabla-wrap">
+              <table><thead><tr><th>Tanda</th><th>Turno</th><th>Código</th><th>Nombre</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="tbodyParticipantesTanda"></tbody></table>
+            </div>
+          </div>
 
-      document.getElementById("formEditarProducto").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const id = document.getElementById("editProdId").value;
-        const prod = state.productos.find((p) => p.id === id);
-        if (!prod) return;
-        const img = document.getElementById("editProdImagen").value.trim();
-        const galeria = document
-          .getElementById("editProdGaleria")
-          .value.split(",")
-          .map((s) => s.trim())
-          .filter(esUrlSegura);
+          <div id="tabCms" class="panel-tab">
+            <h2>Configuración de la tienda</h2>
+            <form id="formCms" class="fila-grid">
+              <div class="campo"><label for="cmsTitulo">Título</label><input id="cmsTitulo" type="text" /></div>
+              <div class="campo"><label for="cmsAviso">Aviso</label><input id="cmsAviso" type="text" /></div>
+              <div class="campo"><label for="cmsWhatsapp">WhatsApp</label><input id="cmsWhatsapp" type="tel" /></div>
+              <div class="campo" style="justify-content: flex-end;"><button type="submit" class="btn-primario">Guardar configuración</button></div>
+            </form>
+            <div id="cmsEstado" class="estado-msg"></div>
+          </div>
 
-        prod.nombre = document.getElementById("editProdNombre").value.trim();
-        prod.marca = document.getElementById("editProdMarca").value;
-        prod.precio = Number(document.getElementById("editProdPrecio").value) || 0;
-        prod.stock = Number(document.getElementById("editProdStock").value) || 0;
-        prod.imagen = esUrlSegura(img) ? img : "";
-        prod.galeria = galeria;
-        prod.descripcion = document.getElementById("editProdDesc").value.trim();
+          <div id="tabEstetica" class="panel-tab">
+            <h2>Estética y fondos por pantalla</h2>
+            <form id="formEstetica" class="fila-grid">
+              <div class="campo"><label for="fondoAuthUrl">Fondo inicio (URL)</label><input id="fondoAuthUrl" type="url" /></div>
+              <div class="campo"><label for="fondoAuthArchivo">Fondo inicio (archivo)</label><input id="fondoAuthArchivo" type="file" accept="image/*" /></div>
+              <div class="campo"><label for="fondoTiendaUrl">Fondo tienda (URL)</label><input id="fondoTiendaUrl" type="url" /></div>
+              <div class="campo"><label for="fondoTiendaArchivo">Fondo tienda (archivo)</label><input id="fondoTiendaArchivo" type="file" accept="image/*" /></div>
+              <div class="campo"><label for="fondoAdminUrl">Fondo panel dueña (URL)</label><input id="fondoAdminUrl" type="url" /></div>
+              <div class="campo"><label for="fondoAdminArchivo">Fondo panel dueña (archivo)</label><input id="fondoAdminArchivo" type="file" accept="image/*" /></div>
+              <div class="campo"><label for="veloOpacidad">Opacidad velo</label><input id="veloOpacidad" type="number" step="0.02" min="0.30" max="0.96" value="0.84" /></div>
+              <div class="campo"><label for="radioTarjetas">Redondeo tarjetas</label><input id="radioTarjetas" type="number" step="1" min="6" max="28" value="16" /></div>
+              <div class="campo" style="justify-content: flex-end;"><button type="submit" class="btn-primario">Guardar estética</button></div>
+            </form>
+            <div id="esteticaEstado" class="estado-msg"></div>
+          </div>
+        </section>
+      </main>
+    </div>
 
-        guardarEstado();
-        renderCatalogo();
-        renderAdminProductos();
-        document.getElementById("modalEditarProducto").classList.remove("abierto");
-        toast("Producto actualizado");
-      });
+    <div id="modalAdmin" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAdminTitulo">
+      <div class="modal-card">
+        <h2 id="modalAdminTitulo">Acceso Dueña</h2>
+        <p class="subtitulo">Inicia sesión con tu cuenta registrada en Supabase Auth.</p>
+        <form id="formLoginAdmin">
+          <div class="campo"><label for="adminEmail">Correo</label><input id="adminEmail" type="email" required /></div>
+          <div class="campo"><label for="adminPassword">Contraseña</label><input id="adminPassword" type="password" required /></div>
+          <div class="acciones">
+            <button type="submit" class="btn-primario" style="flex: 1;">Entrar</button>
+            <button id="btnCancelarAdmin" type="button" class="btn-secundario">Cancelar</button>
+          </div>
+        </form>
+        <div id="adminLoginEstado" class="estado-msg"></div>
+      </div>
+    </div>
 
-      // Importación CSV con vista previa
-      document.getElementById("inputCsvProductos").addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        csvPendiente = [];
-        const btn = document.getElementById("btnImportarCsv");
-        const info = document.getElementById("previewCsvInfo");
-        if (!file) {
-          btn.disabled = true;
-          info.textContent = "Sin archivo seleccionado.";
-          return;
-        }
-        const texto = await file.text();
-        const lineas = texto.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        if (lineas.length <= 1) {
-          btn.disabled = true;
-          info.textContent = "CSV vacío o sin filas de datos.";
-          return;
-        }
-        let validas = 0;
-        let invalidas = 0;
-        for (let i = 1; i < lineas.length; i++) {
-          const cols = lineas[i].split(",").map((c) => c.trim());
-          const [nombre, marca, precio, stock, descripcion, imagen] = cols;
-          if (!nombre || Number.isNaN(Number(precio))) {
-            invalidas++;
-            continue;
-          }
-          csvPendiente.push({
-            id: `p-csv-${Date.now()}-${i}`,
-            nombre,
-            marca: marca || "General",
-            precio: Number(precio) || 0,
-            stock: Math.max(0, Number(stock) || 0),
-            descripcion: descripcion || "",
-            imagen: esUrlSegura(imagen) ? imagen : "",
-            galeria: []
-          });
-          validas++;
-        }
-        info.textContent = `Vista previa: ${validas} filas válidas, ${invalidas} inválidas.`;
-        btn.disabled = validas === 0;
-      });
+    <div id="modalEditarMarca" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalMarcaTitulo">
+      <div class="modal-card">
+        <h2 id="modalMarcaTitulo">Editar marca</h2>
+        <form id="formEditarMarca">
+          <input id="editMarcaId" type="hidden" />
+          <div class="campo"><label for="editMarcaNombre">Nombre *</label><input id="editMarcaNombre" type="text" required /></div>
+          <div class="campo"><label for="editMarcaCategoria">Categoría</label><input id="editMarcaCategoria" type="text" /></div>
+          <div class="campo"><label for="editMarcaLogoUrl">URL logo</label><input id="editMarcaLogoUrl" type="url" placeholder="https://..." /></div>
+          <div class="campo"><label for="editMarcaLogoArchivo">Subir nuevo logo</label><input id="editMarcaLogoArchivo" type="file" accept="image/*" /></div>
+          <img id="editMarcaPreview" src="" alt="" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--borde);margin-bottom:10px;" />
+          <label class="check-fila"><input id="editMarcaQuitarLogo" type="checkbox" /> Quitar logo actual</label>
+          <div class="acciones">
+            <button type="submit" class="btn-primario" style="flex: 1;">Guardar cambios</button>
+            <button id="btnCancelarEditarMarca" type="button" class="btn-secundario">Cancelar</button>
+          </div>
+        </form>
+        <div id="editarMarcaEstado" class="estado-msg"></div>
+      </div>
+    </div>
 
-      document.getElementById("btnImportarCsv").addEventListener("click", () => {
-        if (!csvPendiente.length) return;
-        csvPendiente.forEach((p) => {
-          if (!state.marcas.includes(p.marca)) state.marcas.push(p.marca);
-        });
-        state.productos.unshift(...csvPendiente);
-        csvPendiente = [];
-        document.getElementById("inputCsvProductos").value = "";
-        document.getElementById("btnImportarCsv").disabled = true;
-        document.getElementById("previewCsvInfo").textContent = "Importación completada.";
-        guardarEstado();
-        renderSelectsMarca();
-        renderCatalogo();
-        renderAdminProductos();
-        toast("Productos importados");
-      });
+    <div id="modalEditarProducto" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalEditarTitulo">
+      <div class="modal-card">
+        <h2 id="modalEditarTitulo">Editar producto</h2>
+        <form id="formEditarProducto">
+          <input id="editProductoId" type="hidden" />
+          <div class="campo"><label for="editProductoNombre">Nombre *</label><input id="editProductoNombre" type="text" required /></div>
+          <div class="fila-grid">
+            <div class="campo"><label for="editProductoPrecio">Precio *</label><input id="editProductoPrecio" type="number" step="0.01" min="0" required /></div>
+            <div class="campo"><label for="editProductoCosto">Costo *</label><input id="editProductoCosto" type="number" step="0.01" min="0" required /></div>
+            <div class="campo"><label for="editProductoStock">Stock *</label><input id="editProductoStock" type="number" step="1" min="0" required /></div>
+          </div>
+          <div class="campo">
+            <label for="editProductoColoresJson">Variantes de color (JSON)</label>
+            <textarea id="editProductoColoresJson" rows="3" placeholder='[{"nombre":"Lila","hex":"#8b5cf6","imagen":"https://...","galeria":["https://..."]}]'></textarea>
+          </div>
+          <div class="acciones">
+            <button type="submit" class="btn-primario" style="flex: 1;">Guardar cambios</button>
+            <button id="btnCancelarEditarProducto" type="button" class="btn-secundario">Cancelar</button>
+          </div>
+        </form>
+        <div id="editarProductoEstado" class="estado-msg"></div>
+      </div>
+    </div>
 
-      // Abonos
-      document.getElementById("formCuentaAbono").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const codigo = document.getElementById("abonoCodigo").value.trim().toUpperCase();
-        const cliente = document.getElementById("abonoCliente").value.trim();
-        const total = Number(document.getElementById("abonoTotal").value) || 0;
-        if (!codigo || !cliente) return;
+    <div id="modalGaleria" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Galería del producto">
+      <div class="modal-card" style="max-width: 660px;">
+        <div class="topbar" style="margin-bottom: 10px;">
+          <h3 id="galeriaTitulo" style="margin: 0;">Producto</h3>
+          <button id="btnCerrarGaleria" type="button" class="btn-secundario">Cerrar</button>
+        </div>
+        <div id="galeriaColores" class="swatches" style="margin-bottom: 10px;"></div>
+        <img id="galeriaPrincipal" src="" alt="" style="width:100%; max-height:400px; object-fit:contain; border-radius:12px; background:var(--morado-suave);" />
+        <div class="acciones" style="justify-content: space-between; margin-top: 10px;">
+          <button id="btnFotoAnterior" type="button" class="btn-secundario">← Anterior</button>
+          <span id="galeriaContador" class="badge-morado">1 / 1</span>
+          <button id="btnFotoSiguiente" type="button" class="btn-secundario">Siguiente →</button>
+        </div>
+        <div id="galeriaThumbs" class="galeria-thumbs"></div>
+      </div>
+    </div>
 
-        state.cuentasAbono.unshift({ codigo, cliente, total, pagos: [] });
-        cuentaSeleccionadaCodigo = codigo;
-        e.target.reset();
-        guardarEstado();
-        renderAbonosAdmin();
-        toast("Cuenta creada");
-      });
-
-      document.getElementById("formRegistrarPago").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const cuenta = state.cuentasAbono.find((c) => c.codigo === cuentaSeleccionadaCodigo);
-        if (!cuenta) return;
-        const monto = Number(document.getElementById("montoPago").value) || 0;
-        if (monto <= 0) return;
-        cuenta.pagos = cuenta.pagos || [];
-        cuenta.pagos.push({ fecha: new Date().toISOString().slice(0, 10), monto });
-        document.getElementById("montoPago").value = "";
-        guardarEstado();
-        renderAbonosAdmin();
-        toast("Pago registrado");
-      });
-
-      // CMS
-      document.getElementById("formCms").addEventListener("submit", (e) => {
-        e.preventDefault();
-        let amigas = state.cms.amigas;
-        try {
-          const parsed = JSON.parse(document.getElementById("cmsAmigasJson").value);
-          if (Array.isArray(parsed)) amigas = parsed;
-        } catch {
-          toast("JSON de páginas amigas inválido; se mantuvo el anterior");
-        }
-        const logoUrl = document.getElementById("cmsLogoUrl").value.trim();
-        state.cms = {
-          nombre: document.getElementById("cmsNombre").value.trim() || "Distribuidora Anita",
-          whatsapp: document.getElementById("cmsWhatsapp").value.replace(/\D/g, ""),
-          logoUrl: esUrlSegura(logoUrl) ? logoUrl : "",
-          mensaje: document.getElementById("cmsMensaje").value.trim(),
-          amigas
-        };
-        guardarEstado();
-        renderCms();
-        toast("CMS guardado");
-      });
-
-      // Estética
-      document.getElementById("btnGuardarEsteticaBase").addEventListener("click", () => {
-        state.estetica.colorPrimario = document.getElementById("estColorPrimario").value;
-        state.estetica.radioTarjeta = Number(document.getElementById("estRadioTarjeta").value) || 14;
-        state.estetica.velo = Math.min(0.95, Math.max(0.1, Number(document.getElementById("estVelo").value) || 0.72));
-        guardarEstado();
-        aplicarEstetica();
-        toast("Estética aplicada");
-      });
-
-      document.getElementById("estVistaFondo").addEventListener("change", renderFondosAdmin);
-      document.getElementById("btnAgregarFondo").addEventListener("click", () => {
-        const vista = document.getElementById("estVistaFondo").value;
-        const url = document.getElementById("estFondoUrl").value.trim();
-        if (!esUrlSegura(url)) {
-          toast("Ingresa una URL http/https válida");
-          return;
-        }
-        state.estetica.fondos[vista] = state.estetica.fondos[vista] || [];
-        state.estetica.fondos[vista].push(url);
-        document.getElementById("estFondoUrl").value = "";
-        guardarEstado();
-        aplicarEstetica();
-        renderFondosAdmin();
-        toast("Fondo agregado");
-      });
-
-      // Carrito y WhatsApp
-      document.getElementById("btnVerCarrito").addEventListener("click", abrirModalCarrito);
-      document.getElementById("btnCerrarModalCarrito").addEventListener("click", () => {
-        document.getElementById("modalCarrito").classList.remove("abierto");
-      });
-      document.getElementById("btnVaciarCarrito").addEventListener("click", () => {
-        state.carrito = [];
-        guardarEstado();
-        renderCarritoBadge();
-        abrirModalCarrito();
-      });
-      document.getElementById("btnEnviarWhatsapp").addEventListener("click", () => {
-        const tel = (state.cms.whatsapp || "").replace(/\D/g, "");
-        if (tel.length < 10) {
-          toast("Configura un número de WhatsApp válido en CMS");
-          return;
-        }
-        if (!state.carrito.length) {
-          toast("Tu carrito está vacío");
-          return;
-        }
-        const lineas = state.carrito
-          .map((item) => {
-            const p = state.productos.find((x) => x.id === item.id);
-            return p ? `- ${item.cantidad}x ${p.nombre} (${formatoMoneda(p.precio * item.cantidad)})` : null;
-          })
-          .filter(Boolean);
-        const codigo = document.getElementById("inputCodigoAbono").value.trim();
-        const extra = codigo ? `%0ACódigo de abono: ${encodeURIComponent(codigo)}` : "";
-        const texto = `Hola ${encodeURIComponent(state.cms.nombre)}, me gustaría pedir:%0A${encodeURIComponent(lineas.join("\n"))}${extra}`;
-        window.open(`https://wa.me/${tel}?text=${texto}`, "_blank", "noopener,noreferrer");
-      });
-
-      // Cerrar modales
-      document.getElementById("btnCerrarModalProd").addEventListener("click", () => {
-        document.getElementById("modalProducto").classList.remove("abierto");
-      });
-      document.getElementById("btnCerrarModalEdit").addEventListener("click", () => {
-        document.getElementById("modalEditarProducto").classList.remove("abierto");
-      });
-
-      // Inicialización
-      document.getElementById("estColorPrimario").value = state.estetica.colorPrimario;
-      document.getElementById("estRadioTarjeta").value = state.estetica.radioTarjeta;
-      document.getElementById("estVelo").value = state.estetica.velo;
-
-      aplicarEstetica();
-      renderCms();
-      renderSelectsMarca();
-      renderCatalogo();
-      renderAdminProductos();
-      renderAbonosAdmin();
-      renderFondosAdmin();
-      renderCarritoBadge();
-    })();
-  </script>
-</body>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
